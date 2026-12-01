@@ -1881,8 +1881,9 @@
       lendingTabSubMarketAndMonthlyStatementRemainingAccounts.push(monthlyStatementRemainingAccount)
     }
 
+    uniqueTokenIds = new Set([...uniqueTokenIds].sort((a, b) => a - b))
     const subMarketOwnerArray = Array.from(subMarketOwnerHashMap, ([subMarketOwnerAddress, count]) => ({ subMarketOwnerAddress, count }))
-
+    
     return [uniqueTokenIds, createMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts, subMarketOwnerArray]
   }
 
