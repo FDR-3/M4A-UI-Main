@@ -1,10 +1,10 @@
 <template>
-  <div class="flexCenterRow" style="font-size: 77px; margin-bottom: 10px">
-    <div style="margin-bottom: 8px">
+  <div class="flexCenterRow" style="font-size: 77px; margin-top: -40px">
+    <div style="margin-bottom: 40px">
       <InfoButton :infoMessage="insuranceCompanyTableInfoMSG"/>
     </div>
-    <span class="nMediumLargeMarginLeft">💩</span>
-    <h1 style="padding-top: 22px">Insurance Companies</h1>
+    <span class="nTinyMarginLeft">💩</span>
+    <h1>Insurance Companies</h1>
   </div>
   <h2 class="statSpacingTop">Total Charges Against: $<span class="poopText">{{ approvedClaimAmountString }}</span></h2>
   <h2 class="statSpacing">Insurance Companies: {{ totalInsuranceCompanyCount }}</h2>
@@ -24,7 +24,8 @@
       :globalFilterFields="
       [
         'insuranceCompanyIndex', 
-        'insuranceCompanyName', 
+        'insuranceCompanyName',
+        'approvedClaimAmount', 
         'approvedClaimAmountString', 
         'note',
         'isActive']"

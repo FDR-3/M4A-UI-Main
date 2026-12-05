@@ -1549,6 +1549,7 @@
 
       if(existingInsuranceCompany)
       {
+        existingInsuranceCompany.approvedClaimAmount = Number(existingInsuranceCompany.approvedClaimAmount)
         existingInsuranceCompany.approvedClaimAmountString = parseDollarAmountStringFromFixed2PointNotation(existingInsuranceCompany.approvedClaimAmount)
         existingInsuranceCompany.isInsuranceCompanyReady = true
 
@@ -1582,9 +1583,10 @@
       for(var i=INITIAL_NEXT_COMPANY_INDEX; i<insuranceCompanyStats.data.additionalInsuranceCompanyCount+INITIAL_NEXT_COMPANY_INDEX; i++)
       {
         const additionalInsuranceCompany = hashMap.get(i.toString())
-
+        
         if(additionalInsuranceCompany)
         {
+          additionalInsuranceCompany.approvedClaimAmount = Number(additionalInsuranceCompany.approvedClaimAmount)
           additionalInsuranceCompany.approvedClaimAmountString = parseDollarAmountStringFromFixed2PointNotation(additionalInsuranceCompany.approvedClaimAmount)
           
           if(additionalInsuranceCompany.note == "")

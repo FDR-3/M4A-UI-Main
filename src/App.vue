@@ -53,6 +53,8 @@
 
             <ion-text>UI Version: 0.{{ SITE_UPDATE_NUMBER }}</ion-text>
 
+            <ion-text class="smallMarginTop">Established July 2024</ion-text>
+
           </div>
         </ion-content>
       </ion-menu>

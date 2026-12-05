@@ -17,6 +17,7 @@
         'tokenMintAddressString',
         'tokenReserveATA',
         'price',
+        'priceString',
         'percentChange24h',
         'depositedAmount',
         'depositedAmountString',
@@ -81,7 +82,11 @@
           </div>
         </template>
       </Column>
-      <Column field="price" header="Price" style="width: 0%" sortable></Column>
+      <Column field="price" header="Price" style="width: 0%" sortable>
+        <template #body="slotProps">
+          {{slotProps.data.priceString }}
+        </template>
+      </Column>
       <Column field="percentChange24h" header="24h %Price Change" style="width: 0%" sortable>
         <template #body="slotProps">
            <ion-text :color="slotProps.data.percentChange24h<0 ? 'red' : 'green'">{{ slotProps.data.percentChange24h }}%</ion-text>
@@ -575,7 +580,8 @@
       //Update Table Prices
       if(priceObjectMap.data)
       {
-        processedTableData[i].price = '$' + priceObjectMap.data[tokenMintAddressString].usdPrice.toLocaleString('en-US', {
+        processedTableData[i].price = priceObjectMap.data[tokenMintAddressString].usdPrice
+        processedTableData[i].priceString = '$' + processedTableData[i].price.toLocaleString('en-US', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2 })
         processedTableData[i].percentChange24h = priceObjectMap.data[tokenMintAddressString].priceChange24h.toFixed(2)
