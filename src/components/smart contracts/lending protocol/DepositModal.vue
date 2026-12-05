@@ -4,6 +4,8 @@
     class="thickBorder"
     ref="modalRef"
   >
+    <CurrentMonthlyStatement/>
+
     <div class="nMediumSmallMarginTop nMediumMarginBottom flexCenterRow">
       <ion-button fill="clear" @click="openTokenPopover($event)">
         <component :is="depositSVG" style="width: 44px"></component>
@@ -27,7 +29,7 @@
     <Select
     class="standardFontSize mediumMarginTop nTinyMarginBottom"
     v-model="subMarketSelect" 
-    :options="subMarketList" 
+    :options="subMarketList"
     optionLabel="subMarketFeeName" 
     optionValue="subMarketIndex" 
     placeholder="Select fdr-3 SubMarket"
@@ -170,6 +172,7 @@
   import { unixData } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { calculateNewBalance, calculateNewDebtBalance, getCompoundingFactor } from './InterestCalcHelpers.ts'
   import AddMissingUserLUTAddresses from '/src/components/smart contracts/lending protocol/AddMissingUserLUTAddresses.vue'
+  import CurrentMonthlyStatement from './CurrentMonthlyStatement.vue'
 
   const toast = inject('toast')
   const colorHexValue = inject('colorHexValue')

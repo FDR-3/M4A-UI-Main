@@ -4,6 +4,8 @@
     class="thickBorder"
     ref="modalRef"
   >
+    <CurrentMonthlyStatement/>
+
     <div class="nMediumSmallMarginTop nMediumMarginBottom flexCenterRow">
       <ion-button fill="clear" @click="openTokenPopover($event)">
         <component :is="withdrawSVG" style="width: 44px"></component>
@@ -154,6 +156,7 @@
   import { unixData } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { calculateNewBalance, calculateNewDebtBalance, getCompoundingFactor } from './InterestCalcHelpers.ts'
   import AddMissingUserLUTAddresses from '/src/components/smart contracts/lending protocol/AddMissingUserLUTAddresses.vue'
+  import CurrentMonthlyStatement from './CurrentMonthlyStatement.vue'
   import * as bs58 from 'bs58'
 
   const toast = inject('toast')

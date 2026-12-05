@@ -1,5 +1,5 @@
 <template>
-  <div class="horizontalValues">
+  <div class="horizontalValues" :style="{ 'margin-left': titleOffSet + 'px' }">
     <h3 class="nTinyMarginBottom yellow" style="margin-top: 0">Health Factor</h3>
     <div>
       <ion-text>Asset Value: $<span class="depositText">{{ assetValue.toLocaleString('en-US', {
@@ -57,7 +57,8 @@
     'userTotalValueChartDataHashMap',
     'assetValue',
     'debtValue',
-    'overallValue'
+    'overallValue',
+    'titleOffSet'
   ])
 
   var healthFactor = ref()

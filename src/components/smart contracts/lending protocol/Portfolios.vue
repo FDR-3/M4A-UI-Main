@@ -72,13 +72,18 @@
             </Select>
 
             <div v-if="connectedWallet.addressString==searchAddress">
-              <div v-if="!connectedWallet.isTempPriceAccountAlive" class="flexCenterRow">
-                <div class="nMediumMarginLeft">
-                  <InfoButton :infoMessage="refreshAccountMSG"/>
+              <div v-if="!connectedWallet.isTempPriceAccountAlive">
+                <div class="mediumMarginTop nSmallMarginBottom">
+                  <CurrentMonthlyStatement/>
                 </div>
-                <button class="lightOffDark thinBorder4Rad padding10 smallMarginLeft" @click="refreshUser()">
-                  <ion-label color="green">Refresh Account</ion-label>
-                </button>
+                <div class="flexCenterRow">
+                  <div class="nMediumMarginLeft">
+                    <InfoButton :infoMessage="refreshAccountMSG"/>
+                  </div>
+                  <button class="lightOffDark thinBorder4Rad padding10 smallMarginLeft" @click="refreshUser()">
+                    <ion-label color="green">Refresh Account</ion-label>
+                  </button>
+                </div>
               </div>
 
               <div v-else class="flexCenterColumn">
@@ -102,14 +107,17 @@
             </h3>
           </div>
         </div>
-
-        <HealthFactorBig
-        :accountOwnerAddress="searchAddress"
-        :accountIndex="accountSelect"
-        :userTotalValueChartDataHashMap="userTotalValueChartDataHashMap"
-        :assetValue="userOverallBalanceValue"
-        :debtValue="userOverallDebtValue"
-        :overallValue="userOverallTotalValue"/>
+      
+        <div class="">
+          <HealthFactorBig
+          :accountOwnerAddress="searchAddress"
+          :accountIndex="accountSelect"
+          :userTotalValueChartDataHashMap="userTotalValueChartDataHashMap"
+          :assetValue="userOverallBalanceValue"
+          :debtValue="userOverallDebtValue"
+          :overallValue="userOverallTotalValue"
+          :titleOffSet="-55"/>
+        </div>
 
         <UserTotalValueChart
           :userTotalValueChartDataHashMap="userTotalValueChartDataHashMap"
@@ -136,13 +144,18 @@
           </Select>
 
           <div v-if="connectedWallet.addressString==searchAddress">
-            <div v-if="!connectedWallet.isTempPriceAccountAlive" class="flexCenterRow">
-              <div class="nMediumMarginLeft">
-                <InfoButton :infoMessage="refreshAccountMSG"/>
+            <div v-if="!connectedWallet.isTempPriceAccountAlive">
+              <div class="mediumMarginTop nSmallMarginBottom">
+                <CurrentMonthlyStatement/>
               </div>
-              <button class="lightOffDark thinBorder4Rad padding10 smallMarginLeft" @click="refreshUser()">
-                <ion-label color="green">Refresh Account</ion-label>
-              </button>
+              <div class="flexCenterRow nMediumMarginBottom">
+                <div class="nMediumMarginLeft">
+                  <InfoButton :infoMessage="refreshAccountMSG"/>
+                </div>
+                <button class="lightOffDark thinBorder4Rad padding10 smallMarginLeft" @click="refreshUser()">
+                  <ion-label color="green">Refresh Account</ion-label>
+                </button>
+              </div>
             </div>
 
             <div v-else class="flexCenterColumn">
@@ -406,6 +419,7 @@
     setPurpleBlueBarAnimatedGradient,
     setDepositLineAnimatedGradient,
     setBorrowLineAnimatedGradient } from '/src/components/charts/lending/ChartHelper.ts'
+  import CurrentMonthlyStatement from './CurrentMonthlyStatement.vue'
   import * as bs58 from 'bs58'
   
   const toast = inject('toast')

@@ -4,6 +4,8 @@
     class="thickBorder flexCenterColumn"
     ref="modalRef"
   >
+    <CurrentMonthlyStatement/>
+
     <div class="nMediumSmallMarginTop nMediumMarginBottom flexCenterRow">
       <ion-button fill="clear" @click="openTokenPopover($event)">
         <component :is="depositSVG" style="width: 44px"></component>
@@ -162,7 +164,7 @@
   import { subMarketOwnerHashMap, subMarketByTokenIdAndOwnerHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
   import { getCustomOrTrimmedUserDisplayName } from '/src/assets/contracts/Solana/ChatProtocol.vue'
   import { trimAddress } from '/src/assets/contracts/WalletHelper.vue'
-  import { tokenAddressStrings } from '/src/assets/constants/Addresses.ts'
+  import CurrentMonthlyStatement from './CurrentMonthlyStatement.vue'
   import * as anchor from "@coral-xyz/anchor"
 
   const toast = inject('toast')

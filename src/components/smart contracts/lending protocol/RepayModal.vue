@@ -4,6 +4,8 @@
     class="thickBorder"
     ref="modalRef"
   >
+    <CurrentMonthlyStatement/>
+
     <div class="nMediumSmallMarginTop nMediumMarginBottom flexCenterRow">
       <ion-button fill="clear" @click="openTokenPopover($event)">
         <component :is="repaySVG" style="width: 44px"></component>
@@ -160,6 +162,7 @@
   import HealthFactorSmall from '/src/components/smart contracts/lending protocol/HealthFactorSmall.vue'
   import { calculateNewBalance, calculateNewDebtBalance, getCompoundingFactor  } from './InterestCalcHelpers.ts'
   import AddMissingUserLUTAddresses from '/src/components/smart contracts/lending protocol/AddMissingUserLUTAddresses.vue'
+  import CurrentMonthlyStatement from './CurrentMonthlyStatement.vue'
   import * as bs58 from 'bs58'
 
   const toast = inject('toast')

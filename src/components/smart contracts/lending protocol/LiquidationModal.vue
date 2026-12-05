@@ -4,6 +4,8 @@
     class="thickBorder"
     ref="modalRef"
   >
+    <CurrentMonthlyStatement/>
+
     <div v-if="connectedWallet.isTempPriceAccountAlive"
     class="flexCenterColumn">
       <ion-text>{{ TEMP_PRICE_ACCOUNT_ALIVE_MSG }}</ion-text>
@@ -263,6 +265,7 @@
   import HealthFactorSmall from '/src/components/smart contracts/lending protocol/HealthFactorSmall.vue'
   import { unixData } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { calculateNewBalance, calculateNewDebtBalance } from './InterestCalcHelpers.ts'
+  import CurrentMonthlyStatement from './CurrentMonthlyStatement.vue'
   import * as anchor from "@coral-xyz/anchor"
   import * as bs58 from 'bs58'
 
@@ -287,8 +290,7 @@
   var repayMax = ref(false)
   var repayHalf = ref(false)
   var liquidationDecimalAmount: number
-  var exactSameLiquidatorAsLiquidati = ref(false)
-  
+
   var accountName = ref()
   var accountSelect = ref()
   var previousAccountSelect: number
@@ -434,14 +436,14 @@
     return (Number(liquidationAmountWith7PercentBonusValue.value.replace(/,/g, ''))) - Number(repaymentValue.value.replace(/,/g, ''))
   })
 
-  const checkForSameLiquidatorAsLiquidati = () =>
+  var exactSameLiquidatorAsLiquidati = computed(() =>
   {
     if((liquidatiAddress.toString() == connectedWallet.addressString) &&
-    (liquidatiAccountIndex == connectedWallet.selectedLendingUserAccountIndex))
-      exactSameLiquidatorAsLiquidati.value = true
+    (liquidatiAccountIndex == accountSelect.value))
+      return true
     else
-      exactSameLiquidatorAsLiquidati.value = false
-  }
+      return false
+  })
 
   //Move cursor back after emoji insert
   onUpdated(() => 
@@ -514,7 +516,6 @@
   {
     if(liquidating.value && modalRef.value)
     {
-      //const emojiButton = 
       const dataPcSectionValue = event?.target?.getAttribute('data-pc-section')
 
       if(event?.target?.classList.contains("actionsPopoverButton") ||
@@ -563,7 +564,6 @@
     borrowPositionToRepaySelect.value = undefined
     depositPositionToLiquidateSelect.value = undefined
     
-    checkForSameLiquidatorAsLiquidati()
     stopTabCalculation()
     startTabCalculation()
     stopHealthFactorCalculation()
@@ -796,7 +796,6 @@
   {
     connectedWallet.selectedLendingUserAccountIndex = accountSelect.value
     localStorage.setItem("selectedLendingAccountIndex" + connectedWallet.addressString, accountSelect.value.toString())
-    checkForSameLiquidatorAsLiquidati()
   }
 
   function setRepaymentTokenMintAddress()
