@@ -25,7 +25,7 @@
     </div>
 
     <Select
-    class="standardFontSize mediumMarginTop nTinyMarginBottom"
+    class="standardFontSize mediumMarginTop mediumMarginBottom"
     v-model="subMarketSelect" 
     :options="subMarketList" 
     optionLabel="subMarketFeeName" 
@@ -34,20 +34,6 @@
     appendTo="self"
     @change="updateStoredSelectedSubMarketIndex(selectedTokenId, subMarketSelect.toString())">
     </Select>
-
-    <div class="flexCenterRow">
-      <Select
-      id="accountSelect"
-      class="standardFontSize mediumMarginTop mediumMarginBottom"
-      v-model="accountSelect" 
-      :options="accountList" 
-      optionLabel="accountName" 
-      optionValue="userAccountIndex" 
-      placeholder="Select Account"
-      appendTo="self"
-      @change="updateStoredSelectedAccount()">
-      </Select>
-    </div>
 
     <HealthFactorSmall :assetValue="totalAssetValue" :debtValue="totalDebtValue"/>
 
@@ -150,8 +136,7 @@
     TEMP_PRICE_ACCOUNT_ALIVE_MSG } from '/src/assets/contracts/Solana/LendingProtocol.vue'
   import { tokenReservesHashMap, tokenReserveFontEndInfoHashMap, tokenIdHashMap, priceObjectMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
   import { subMarketsHashMap, subMarketLookUpTableByOwnerHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
-  import { lendingUserAccountsHashMap,
-    lendingUserTabAccountsHashMap,
+  import { lendingUserTabAccountsHashMap,
     lendingUserTabAccountListHashMap,
     lendingUserRemainingTabAccountListHashMap } from '/src/assets/globalStates/lending/LendingUsers.vue'
   import { tokenDecimalHashMap } from '/src/assets/constants/Addresses.ts'
@@ -174,7 +159,6 @@
   var subMarketSelect = ref()
   var subMarketList = ref()
   var accountSelect = ref()
-  var accountList = ref()
   var repayAmount = ref()
   var repayIncrementAmount = ref()
   var repaying = ref(false)
@@ -326,13 +310,6 @@
       subMarketSelect.value = subMarkets[0].subMarketIndex
 
     accountSelect.value = connectedWallet.selectedLendingUserAccountIndex
-    
-    if(lendingUserAccountsHashMap.map)
-    {
-      const userAccountList = lendingUserAccountsHashMap.map.get(connectedWallet.addressString)
-      if(userAccountList)
-        accountList.value = userAccountList
-    }
 
     const balance = connectedWallet.tokenBalanceMap.get(tokenId)
     if(balance)
@@ -412,12 +389,6 @@
   function passByRefWrapperCopyTokenMintAddress()
   {
     copyAddress(copyTokenMintAddressButtonText, selectedTokenMintAddress)
-  }
-
-  function updateStoredSelectedAccount()
-  {
-    connectedWallet.selectedLendingUserAccountIndex = accountSelect.value
-    localStorage.setItem("selectedLendingAccountIndex" + connectedWallet.addressString, accountSelect.value.toString())
   }
 
   function setInitialDebtBalance()

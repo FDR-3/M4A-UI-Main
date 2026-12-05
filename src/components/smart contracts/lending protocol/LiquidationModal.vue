@@ -301,8 +301,8 @@
   var liquidating = ref(false)
   var borrowSVG = ref()
   var depositSVG = ref()
-  var liquidatiAddress = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
-  var liquidatiAccountIndex: number
+  var liquidatiAddress = ref(new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING))
+  var liquidatiAccountIndex = ref()
   var repaymentTokenProgram = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
   var repaymentTokenMintAddress = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
   var liquidationTokenMintAddress = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
@@ -438,8 +438,8 @@
 
   var exactSameLiquidatorAsLiquidati = computed(() =>
   {
-    if((liquidatiAddress.toString() == connectedWallet.addressString) &&
-    (liquidatiAccountIndex == accountSelect.value))
+    if((liquidatiAddress.value.toString() == connectedWallet.addressString) &&
+    (liquidatiAccountIndex.value == connectedWallet.selectedLendingUserAccountIndex))
       return true
     else
       return false
@@ -558,8 +558,8 @@
 
     liquidatiDisplayName.value = getCustomOrTrimmedUserDisplayName(ownerAddressString)
     accountDisplayName.value = lendingUserHashMap.map.get(ownerAddressString + accountIndex.toString()).accountName
-    liquidatiAddress = new PublicKey(ownerAddressString)
-    liquidatiAccountIndex = accountIndex
+    liquidatiAddress.value = new PublicKey(ownerAddressString)
+    liquidatiAccountIndex.value = accountIndex
     liquidating.value = true
     borrowPositionToRepaySelect.value = undefined
     depositPositionToLiquidateSelect.value = undefined
@@ -612,7 +612,7 @@
     if(!lendingUserTabAccountListHashMap.map)
       return
 
-    const userTabAccounts = lendingUserTabAccountListHashMap.map.get(liquidatiAddress.toString() + liquidatiAccountIndex.toString())
+    const userTabAccounts = lendingUserTabAccountListHashMap.map.get(liquidatiAddress.value.toString() + liquidatiAccountIndex.value.toString())
 
     var calculatedAssetValue = 0
     var calculatedDebtValue = 0
@@ -831,7 +831,7 @@
     if(!lendingUserTabAccountListHashMap.map || !liquidating.value)
       return
 
-    const liquidatiTabList = lendingUserTabAccountListHashMap.map.get(liquidatiAddress.toString() + liquidatiAccountIndex.toString())
+    const liquidatiTabList = lendingUserTabAccountListHashMap.map.get(liquidatiAddress.value.toString() + liquidatiAccountIndex.value.toString())
     if(!liquidatiTabList)
       return
 
@@ -979,7 +979,7 @@
     if(tokensAreDifferent)
     {
       //Populate Liquidati Lending User remaining account
-      const liquidatiLendingUserAccountPDA = getLendingUserAccountPDA(liquidatiAddress, liquidatiAccountIndex)
+      const liquidatiLendingUserAccountPDA = getLendingUserAccountPDA(liquidatiAddress.value, liquidatiAccountIndex.value)
       const liquidatiLendingUserRemainingAccount = 
       {
         pubkey: liquidatiLendingUserAccountPDA,
@@ -1064,8 +1064,8 @@
     const liquidatiRepaymentLendingUserTabPDA = getLendingUserTabAccountPDA(borrowPositionToRepaySelect.value.repaymentTokenId,
     borrowPositionToRepaySelect.value.repaymentSubMarketOwnerAddress,
     borrowPositionToRepaySelect.value.repaymentSubMarketIndex,
-    liquidatiAddress,
-    liquidatiAccountIndex)
+    liquidatiAddress.value,
+    liquidatiAccountIndex.value)
     const liquidatiRepaymentLendingUserTabRemainingAccount = 
     {
       pubkey: liquidatiRepaymentLendingUserTabPDA,
@@ -1080,8 +1080,8 @@
       const liquidatiLiquidationLendingUserTabPDA = getLendingUserTabAccountPDA(depositPositionToLiquidateSelect.value.liquidationTokenId,
       depositPositionToLiquidateSelect.value.liquidationSubMarketOwnerAddress,
       depositPositionToLiquidateSelect.value.liquidationSubMarketIndex,
-      liquidatiAddress,
-      liquidatiAccountIndex)
+      liquidatiAddress.value,
+      liquidatiAccountIndex.value)
       const liquidatiLiquidationLendingUserTabRemainingAccount = 
       {
         pubkey: liquidatiLiquidationLendingUserTabPDA,
@@ -1097,8 +1097,8 @@
     borrowPositionToRepaySelect.value.repaymentTokenId,
     borrowPositionToRepaySelect.value.repaymentSubMarketOwnerAddress,
     borrowPositionToRepaySelect.value.repaymentSubMarketIndex,
-    liquidatiAddress,
-    liquidatiAccountIndex)
+    liquidatiAddress.value,
+    liquidatiAccountIndex.value)
     const liquidatiRepaymentMonthlyStatementRemainingAccount = 
     {
       pubkey: liquidatiRepaymentMonthlyStatementPDA,
@@ -1115,8 +1115,8 @@
       depositPositionToLiquidateSelect.value.liquidationTokenId,
       depositPositionToLiquidateSelect.value.liquidationSubMarketOwnerAddress,
       depositPositionToLiquidateSelect.value.liquidationSubMarketIndex,
-      liquidatiAddress,
-      liquidatiAccountIndex)
+      liquidatiAddress.value,
+      liquidatiAccountIndex.value)
       const liquidatiLiquidationMonthlyStatementRemainingAccount = 
       {
         pubkey: liquidatiLiquidationMonthlyStatementPDA,
@@ -1299,14 +1299,14 @@
       if(lendingUserMonthlyStatementsHashMap.map == undefined)
         throw new Error("Monthly Statement hash map is undefined. Cannot proceed.")
 
-      const remainingTabAccounts = lendingUserRemainingTabAccountListHashMap.map.get(liquidatiAddress.toString() + liquidatiAccountIndex.toString())
+      const remainingTabAccounts = lendingUserRemainingTabAccountListHashMap.map.get(liquidatiAddress.value.toString() + liquidatiAccountIndex.value.toString())
       var instructionsToSend = []
       var lookUpTableAccounts = []
       var refreshingLiquidatiRemainingAccounts = []
       var payingOffInsolventAccount = false
 
       const [uniqueTokenIds, createLiquidatiMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts, subMarketOwnerArray] =
-      await getNeccessaryRefreshInstructionData(remainingTabAccounts, liquidatiAddress, liquidatiAccountIndex)
+      await getNeccessaryRefreshInstructionData(remainingTabAccounts, liquidatiAddress.value, liquidatiAccountIndex.value)
 
       const uniqueTokenReserveRemainingAccounts = getTokenReserveRemainingAccounts(uniqueTokenIds)
       const tempPriceRemainingAccount = getTempRemainingPriceAccount()
@@ -1320,12 +1320,12 @@
 
       const [liquidatorLookUpTableInstructionsToSend, liquidatorUserLookUpTableAddress, creatingNewLookUpTable] = await createLiquidatorLookUpTableInstructions()
 
-      const refreshLiquidatiHealthAndTokenReservesInstruction = await anchorPrograms.lending.lendingProgram.methods.refreshUserHealthChunkAndTokenReserves(liquidatiAccountIndex,
+      const refreshLiquidatiHealthAndTokenReservesInstruction = await anchorPrograms.lending.lendingProgram.methods.refreshUserHealthChunkAndTokenReserves(liquidatiAccountIndex.value,
         uniqueTokenReserveRemainingAccounts.length,
         lendingTabSubMarketAndMonthlyStatementRemainingAccounts.length / 3,
         false
       )
-      .accounts({ lendingUserOwner: liquidatiAddress })
+      .accounts({ lendingUserOwner: liquidatiAddress.value })
       .remainingAccounts(refreshingLiquidatiRemainingAccounts)
       .instruction()
 
@@ -1348,7 +1348,7 @@
         liquidateAccountInstruction = await anchorPrograms.lending.lendingProgram.methods.liquidateAccountSameSubMarket
         (
           borrowPositionToRepaySelect.value.repaymentSubMarketIndex,
-          liquidatiAccountIndex,
+          liquidatiAccountIndex.value,
           accountSelect.value,
           new anchor.BN(repayAmount.value * Math.pow(10, repaymentTokenDecimalAmount)),//convert to fixedpoint notation
           repayMax.value,
@@ -1358,7 +1358,7 @@
           creatingNewLookUpTable ? liquidatorUserLookUpTableAddress : null
         )
         .accounts({
-          liquidatiAccountOwner: liquidatiAddress,
+          liquidatiAccountOwner: liquidatiAddress.value,
           subMarketOwner: borrowPositionToRepaySelect.value.repaymentSubMarketOwnerAddress,
           tokenMint: repaymentTokenMintAddress,
           tokenProgram: repaymentTokenProgram })
@@ -1374,7 +1374,7 @@
         (
           borrowPositionToRepaySelect.value.repaymentSubMarketIndex,
           depositPositionToLiquidateSelect.value.liquidationSubMarketIndex,
-          liquidatiAccountIndex,
+          liquidatiAccountIndex.value,
           accountSelect.value,
           new anchor.BN(repayAmount.value * Math.pow(10, repaymentTokenDecimalAmount)),//convert to fixedpoint notation
           repayMax.value,
@@ -1384,7 +1384,7 @@
           creatingNewLookUpTable ? liquidatorUserLookUpTableAddress : null
         )
         .accounts({
-          liquidatiAccountOwner: liquidatiAddress,
+          liquidatiAccountOwner: liquidatiAddress.value,
           repaymentSubMarketOwner: borrowPositionToRepaySelect.value.repaymentSubMarketOwnerAddress,
           liquidationSubMarketOwner: depositPositionToLiquidateSelect.value.liquidationSubMarketOwnerAddress,
           repaymentMint: repaymentTokenMintAddress,
@@ -1403,7 +1403,7 @@
         (
           borrowPositionToRepaySelect.value.repaymentSubMarketIndex,
           depositPositionToLiquidateSelect.value.liquidationSubMarketIndex,
-          liquidatiAccountIndex,
+          liquidatiAccountIndex.value,
           accountSelect.value,
           new anchor.BN(repayAmount.value * Math.pow(10, repaymentTokenDecimalAmount)),//convert to fixedpoint notation
           repayMax.value,
@@ -1413,7 +1413,7 @@
           creatingNewLookUpTable ? liquidatorUserLookUpTableAddress : null
         )
         .accounts({
-          liquidatiAccountOwner: liquidatiAddress,
+          liquidatiAccountOwner: liquidatiAddress.value,
           repaymentSubMarketOwner: borrowPositionToRepaySelect.value.repaymentSubMarketOwnerAddress,
           liquidationSubMarketOwner: depositPositionToLiquidateSelect.value.liquidationSubMarketOwnerAddress,
           tokenMint: repaymentTokenMintAddress,
@@ -1444,7 +1444,7 @@
       }
 
       //Get Liquidati Lending User Look Up Table Account
-      const liquidatiLendingAccount = lendingUserHashMap.map.get(liquidatiAddress.toString() + liquidatiAccountIndex.toString())
+      const liquidatiLendingAccount = lendingUserHashMap.map.get(liquidatiAddress.value.toString() + liquidatiAccountIndex.value.toString())
       const liquidatiLookUpTableAccount = await getAddressLookUpTableProgramAccountWrapper(liquidatiLendingAccount.lookUpTableAddress)
       lookUpTableAccounts.push(liquidatiLookUpTableAccount)
 

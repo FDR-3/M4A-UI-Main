@@ -26,7 +26,7 @@
 
     <div class="flexCenterColumn selectionContainer">
       <Select
-      class="standardFontSize mediumMarginTop nTinyMarginBottom"
+      class="standardFontSize mediumMarginTop mediumMarginBottom"
       v-model="subMarketSelect" 
       :options="subMarketList" 
       optionLabel="subMarketFeeName" 
@@ -34,18 +34,6 @@
       placeholder="Select fdr-3 SubMarket"
       appendTo="self"
       @change="updateStoredSelectedSubMarketIndex(selectedTokenId, subMarketSelect.toString())">
-      </Select>
-
-      <Select
-      id="accountSelect"
-      class="standardFontSize mediumMarginTop mediumMarginBottom"
-      v-model="accountSelect" 
-      :options="accountList" 
-      optionLabel="accountName" 
-      optionValue="userAccountIndex" 
-      placeholder="Select Account"
-      appendTo="self"
-      @change="updateStoredSelectedAccount()">
       </Select>
 
       <HealthFactorSmall :assetValue="totalAssetValue" :debtValue="totalDebtValue"/>
@@ -147,8 +135,7 @@
     tokenIdHashMap,
     priceObjectMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
   import { subMarketLookUpTableByOwnerHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
-  import { lendingUserAccountsHashMap,
-    lendingUserTabAccountListHashMap,
+  import { lendingUserTabAccountListHashMap,
     lendingUserTabAccountsHashMap,
     lendingUserRemainingTabAccountListHashMap } from '/src/assets/globalStates/lending/LendingUsers.vue'
   import { tokenDecimalHashMap } from '/src/assets/constants/Addresses.ts'
@@ -167,7 +154,6 @@
   var subMarketSelect = ref()
   var subMarketList = ref()
   var accountSelect = ref()
-  var accountList = ref()
   var borrowAmount = ref()
   var borrowIncrementAmount = ref()
   var borrowing = ref(false)
@@ -317,13 +303,6 @@
     if(!isIndexContained)
       subMarketSelect.value = subMarkets[0].subMarketIndex
 
-    if(lendingUserAccountsHashMap.map)
-    {
-      const userAccountList = lendingUserAccountsHashMap.map.get(connectedWallet.addressString)
-      if(userAccountList)
-        accountList.value = userAccountList
-    }
-
     borrowAmount.value = 0
     borrowIncrementAmount.value = 1 / Math.pow(10, decimalAmount)
     selectedTokenId = tokenId
@@ -353,12 +332,6 @@
   function passByRefWrapperCopyTokenMintAddress()
   {
     copyAddress(copyTokenMintAddressButtonText, selectedTokenMintAddress)
-  }
-
-  async function updateStoredSelectedAccount()
-  {
-    connectedWallet.selectedLendingUserAccountIndex = accountSelect.value
-    localStorage.setItem("selectedLendingAccountIndex" + connectedWallet.addressString, accountSelect.value.toString())
   }
 
   function calculateHealthFactorValues(timeStamp: number)

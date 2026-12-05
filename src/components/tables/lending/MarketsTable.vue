@@ -506,18 +506,6 @@
         localStorage.setItem("selectedLendingAccountIndex" + connectedWallet.addressString, '0')
       }
     }
-
-    if(accountList.value?.length)
-    {
-      const exists = accountList.value.some((account: { userAccountIndex: number }) => account.userAccountIndex === accountSelect.value)
-
-      if(!exists)
-      {
-        accountSelect.value = accountList.value[0].userAccountIndex
-        connectedWallet.selectedLendingUserAccountIndex = accountSelect.value
-        localStorage.setItem("selectedLendingAccountIndex" + connectedWallet.addressString, accountSelect.value.toString())
-      }
-    }
   }
 
   function updateTokenReserveRelatedMarketData()

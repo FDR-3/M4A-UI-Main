@@ -26,7 +26,7 @@
 
     <div class="flexCenterColumn selectionContainer">
       <Select
-      class="standardFontSize mediumMarginTop nTinyMarginBottom"
+      class="standardFontSize mediumMarginTop mediumMarginBottom"
       v-model="subMarketSelect" 
       :options="subMarketList" 
       optionLabel="subMarketFeeName" 
@@ -34,18 +34,6 @@
       placeholder="Select fdr-3 SubMarket"
       appendTo="self"
       @change="updateStoredSelectedSubMarketIndex(selectedTokenId, subMarketSelect.toString())">
-      </Select>
-
-      <Select
-      id="accountSelect"
-      class="standardFontSize mediumMarginTop mediumMarginBottom"
-      v-model="accountSelect" 
-      :options="accountList" 
-      optionLabel="accountName" 
-      optionValue="userAccountIndex" 
-      placeholder="Select Account"
-      appendTo="self"
-      @change="updateStoredSelectedAccount()">
       </Select>
 
       <HealthFactorSmall :assetValue="totalAssetValue" :debtValue="totalDebtValue"/>
@@ -145,8 +133,7 @@
     priceObjectMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
   import { subMarketLookUpTableByOwnerHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
   import { subMarketsHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
-  import { lendingUserAccountsHashMap,
-    lendingUserTabAccountsHashMap,
+  import { lendingUserTabAccountsHashMap,
     lendingUserTabAccountListHashMap,
     lendingUserRemainingTabAccountListHashMap, } from '/src/assets/globalStates/lending/LendingUsers.vue'
   import { tokenDecimalHashMap } from '/src/assets/constants/Addresses.ts'
@@ -168,7 +155,6 @@
   var subMarketSelect = ref(0)
   var subMarketList = ref()
   var accountSelect = ref(0)
-  var accountList = ref()
   var withdrawAmount = ref()
   var withdrawIncrementAmount = ref()
   var withdrawing = ref(false)
@@ -331,15 +317,6 @@
 
     accountSelect.value = connectedWallet.selectedLendingUserAccountIndex
 
-    setDefaultSubMarketTo1WithDebt(subMarkets)
-
-    if(lendingUserAccountsHashMap.map)
-    {
-      const userAccountList = lendingUserAccountsHashMap.map.get(connectedWallet.addressString)
-      if(userAccountList)
-        accountList.value = userAccountList
-    }
-
     withdrawAmount.value = 0
     withdrawIncrementAmount.value = 1 / Math.pow(10, decimalAmount)
     selectedTokenId = tokenId
@@ -350,7 +327,7 @@
     subMarketTokenName.value = tokenName
     withdrawing.value = true
 
-    setDefaultSubMarketTo1WithDebt(subMarkets)
+    setDefaultSubMarketToOneWithDebt(subMarkets)
     setInitialBalance()
     stopInterestCalculation()
     startInterestCalculation()
@@ -358,7 +335,7 @@
     startHealthFactorCalculation()
   }
 
-  function setDefaultSubMarketTo1WithDebt(subMarkets: any[])
+  function setDefaultSubMarketToOneWithDebt(subMarkets: any[])
   {
     //Check if initial setting has a balance
     let tempLendingUserTabAccount = lendingUserTabAccountsHashMap.map.get(selectedTokenId.toString() +
@@ -412,12 +389,6 @@
   function passByRefWrapperCopyTokenMintAddress()
   {
     copyAddress(copyTokenMintAddressButtonText, selectedTokenMintAddress)
-  }
-
-  async function updateStoredSelectedAccount()
-  {
-    connectedWallet.selectedLendingUserAccountIndex = accountSelect.value
-    localStorage.setItem("selectedLendingAccountIndex" + connectedWallet.addressString, accountSelect.value.toString())
   }
 
   function setInitialBalance()
