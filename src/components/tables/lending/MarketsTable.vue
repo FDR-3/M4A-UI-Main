@@ -135,11 +135,11 @@
           {{slotProps.data.borrowAPYString }}
         </template>
       </Column>
-      <Column field="baseBorrowAPY" header="Base Borrow APY%" style="width: 0%" sortable>
+      <!--<Column field="baseBorrowAPY" header="Base Borrow APY%" style="width: 0%" sortable>
         <template #body="slotProps">
           {{slotProps.data.baseBorrowAPYString }}
         </template>
-      </Column>
+      </Column>-->
       <Column field="useFixedBorrowApy" header="Fixed Borrow APY" style="width: 0%" sortable>
         <template #body="slotProps">
           <ion-text :color="slotProps.data.useFixedBorrowApy ? 'green' : 'red'">{{slotProps.data.useFixedBorrowAPYString }}</ion-text>
@@ -263,11 +263,11 @@
           {{slotProps.data.borrowAPYString }}
         </template>
       </Column>
-      <Column field="baseBorrowAPY" header="Base Borrow APY%" style="width: 0%" sortable>
+      <!--<Column field="baseBorrowAPY" header="Base Borrow APY%" style="width: 0%" sortable>
         <template #body="slotProps">
           {{slotProps.data.baseBorrowAPYString }}
         </template>
-      </Column>
+      </Column>-->
       <Column field="useFixedBorrowApy" header="Fixed Borrow APY" style="width: 0%" sortable>
         <template #body="slotProps">
           <ion-text :color="slotProps.data.useFixedBorrowApy ? 'green' : 'red'">{{slotProps.data.useFixedBorrowAPYString }}</ion-text>
