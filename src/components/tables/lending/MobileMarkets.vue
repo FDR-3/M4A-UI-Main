@@ -162,7 +162,7 @@
           </div>
 
           <div>
-            <ion-text>Base Borrow APY: {{ mobileMarketData[tokenSelect-1]?.baseBorrowAPYString }}</ion-text>
+            <ion-text>Base Borrow APR: {{ mobileMarketData[tokenSelect-1]?.baseBorrowAPRString }}</ion-text>
           </div>
 
           <div>

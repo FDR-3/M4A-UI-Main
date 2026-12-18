@@ -17,7 +17,7 @@
         'tokenReserveATA',
         'supplyAPYString',
         'borrowAPYString',
-        'baseBorrowAPYString',
+        'baseBorrowAPRString',
         'useFixedBorrowApy',
         'utilizationRateString',
         'solvencyInsuranceFeeRateString',
@@ -64,9 +64,9 @@
           {{slotProps.data.borrowAPYString }}
         </template>
       </Column>
-      <Column field="baseBorrowAPY" header="Base Borrow APY%" style="width: 0%" sortable>
+      <Column field="baseBorrowAPR" header="Base Borrow APR%" style="width: 0%" sortable>
         <template #body="slotProps">
-          {{slotProps.data.baseBorrowAPYString }}
+          {{slotProps.data.baseBorrowAPRString }}
         </template>
       </Column>
       <Column field="useFixedBorrowApy" header="Use Fixed Borrow APY%" style="width: 0%" sortable></Column>
@@ -130,7 +130,7 @@
                 event.svg,
                 event.name,
                 event.solvencyInsuranceFeeRate,
-                event.baseBorrowAPY,
+                event.baseBorrowAPR,
                 event.useFixedBorrowApy,
                 event.globalLimit)"
               >
@@ -183,6 +183,7 @@
   import { solvencyTreasuryWalletPublicKeyString } from '/src/assets/constants/Addresses.ts'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
+  import { SECONDS_IN_A_YEAR } from '/src/assets/constants/TimeLengths.ts'
   import cloneDeep from 'lodash/cloneDeep'
 
   var emits = defineEmits(['editTokenReserveModal'])
@@ -251,7 +252,7 @@
     event.value.svg = rowData.svg
     event.value.name = rowData.name
     event.value.solvencyInsuranceFeeRate = rowData.solvencyInsuranceFeeRate
-    event.value.baseBorrowAPY = rowData.baseBorrowAPY
+    event.value.baseBorrowAPR = rowData.baseBorrowAPR
     event.value.useFixedBorrowApy = rowData.useFixedBorrowApy
     event.value.globalLimit = rowData.globalLimit
     actionsPopoverOpen.value = true
@@ -283,16 +284,23 @@
       processedTableData[i].source = tokenInfo.source
       processedTableData[i].tokenReserveATA = tokenInfo.ata
 
-      processedTableData[i].supplyAPY = processedTableData[i].supplyApy / 100 //Convert to decimal from fixed point notation
+      //Todo: Update APY to be APR where appropriate after updating smart contract to next version
+      const supplyRate = processedTableData[i].supplyApy / 10_000 //Convert to decimal from fixed point notation
+      const borrowRate = processedTableData[i].borrowApy / 10_000 //Convert to decimal from fixed point notation
+      const totalFeeRate = Math.min((300/*Assuming 3% submarket fee*/ + (processedTableData[i].solvencyInsuranceFeeRate * 100)), 10_000) / 10_000
+      const netSupplyAPY = (Math.pow((1 + supplyRate/SECONDS_IN_A_YEAR), SECONDS_IN_A_YEAR) -1) * (1 - totalFeeRate)
+      const netBorrowAPY = (Math.pow((1 + borrowRate/SECONDS_IN_A_YEAR), SECONDS_IN_A_YEAR) -1)
+
+      processedTableData[i].supplyAPY = netSupplyAPY * 100 //Convert to decimal from fixed point notation
       processedTableData[i].supplyAPYString = processedTableData[i].supplyAPY.toLocaleString('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2 }) + '%'
-      processedTableData[i].borrowAPY = processedTableData[i].borrowApy / 100 //Convert to decimal from fixed point notation
+      processedTableData[i].borrowAPY = netBorrowAPY * 100 //Convert to decimal from fixed point notation
       processedTableData[i].borrowAPYString = processedTableData[i].borrowAPY.toLocaleString('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2 }) + '%'
-      processedTableData[i].baseBorrowAPY = processedTableData[i].baseBorrowApy / 100 //Convert to decimal from fixed point notation
-      processedTableData[i].baseBorrowAPYString = processedTableData[i].baseBorrowAPY.toLocaleString('en-US', {
+      processedTableData[i].baseBorrowAPR = processedTableData[i].baseBorrowApy / 100 //Convert to decimal from fixed point notation
+      processedTableData[i].baseBorrowAPRString = processedTableData[i].baseBorrowAPR.toLocaleString('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2 }) + '%'
       processedTableData[i].utilizationRate = processedTableData[i].utilizationRate / 100 //Convert to decimal from fixed point notation 

@@ -480,8 +480,9 @@
   import { getCompoundingFactor } from '/src/components/smart contracts/lending protocol/InterestCalcHelpers.ts'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
   import { setChartOptions, toggleDataset } from './ChartHelper'
-  import cloneDeep from 'lodash/cloneDeep'
+  import { SECONDS_IN_A_YEAR } from '/src/assets/constants/TimeLengths.ts'
   import { sleep } from '/src/assets/helperFunctions/sleep.ts'
+  import cloneDeep from 'lodash/cloneDeep'
   import './Chart.css'
   
   const props = defineProps(
@@ -783,23 +784,27 @@
   function calculateTokenReserveInterestChangeIndex(timeStamp: number)
   {
     tokenReserve = cloneDeep(tokenReservesHashMap.map.get(props.tokenId))//cloneDeep to keep changes to tokenReserve variable from setting off tokenReservesHashMap watchers
-
+    //Todo: Update APY to be APR where appropriate after updating smart contract to next version
     const oldTime = Number(tokenReserve.lastLendingActivityTimeStamp)
     const changeInTime = timeStamp - oldTime
-    const supplyApy = tokenReserve.supplyApy / 10000 //convert from fixed point to decimal
-    const borrowApy = tokenReserve.borrowApy / 10000 //convert from fixed point to decimal
+    const supplyRate = tokenReserve.supplyApy / 10000 //convert from fixed point to decimal
+    const borrowRate = tokenReserve.borrowApy / 10000 //convert from fixed point to decimal
 
-    const supplyCompoundingFactor = getCompoundingFactor(supplyApy, changeInTime)
-    const borrowCompoundingFactor = getCompoundingFactor(borrowApy, changeInTime)
-    const sevenDaySupplyCompoundingFactor = getCompoundingFactor(supplyApy, SECONDS_IN_A_WEEK)
+    const supplyCompoundingFactor = getCompoundingFactor(supplyRate, changeInTime)
+    const borrowCompoundingFactor = getCompoundingFactor(borrowRate, changeInTime)
+    const sevenDaySupplyCompoundingFactor = getCompoundingFactor(supplyRate, SECONDS_IN_A_WEEK)
 
     tokenReserve.newSupplyInterestChangeIndex = Number(tokenReserve.supplyInterestChangeIndex) * supplyCompoundingFactor
     tokenReserve.newBorrowInterestChangeIndex = Number(tokenReserve.borrowInterestChangeIndex) * borrowCompoundingFactor
 
     tokenReserve.sevenDaySupplyInterestChangeIndex = tokenReserve.newSupplyInterestChangeIndex * sevenDaySupplyCompoundingFactor
 
-    supplyAPY.value = (supplyApy * 100).toFixed(2) //convert to % form
-    borrowAPY.value = (borrowApy * 100).toFixed(2) //convert to % form
+    const totalFeeRate = Math.min((300/*Assuming 3% submarket fee*/ + (tokenReserve.solvencyInsuranceFeeRate * 100)), 10_000) / 10_000
+    const netSupplyAPY = (Math.pow((1 + supplyRate/SECONDS_IN_A_YEAR), SECONDS_IN_A_YEAR) -1) * (1 - totalFeeRate)
+    const netBorrowAPY = (Math.pow((1 + borrowRate/SECONDS_IN_A_YEAR), SECONDS_IN_A_YEAR) -1)
+
+    supplyAPY.value = (netSupplyAPY * 100).toFixed(2) //convert to % form
+    borrowAPY.value = (netBorrowAPY * 100).toFixed(2) //convert to % form
   }
 
   function calculateUserInterest()
