@@ -784,11 +784,11 @@
   function calculateTokenReserveInterestChangeIndex(timeStamp: number)
   {
     tokenReserve = cloneDeep(tokenReservesHashMap.map.get(props.tokenId))//cloneDeep to keep changes to tokenReserve variable from setting off tokenReservesHashMap watchers
-    //Todo: Update APY to be APR where appropriate after updating smart contract to next version
+
     const oldTime = Number(tokenReserve.lastLendingActivityTimeStamp)
     const changeInTime = timeStamp - oldTime
-    const supplyRate = tokenReserve.supplyApy / 10000 //convert from fixed point to decimal
-    const borrowRate = tokenReserve.borrowApy / 10000 //convert from fixed point to decimal
+    const supplyRate = tokenReserve.supplyApr / 10000 //convert from fixed point to decimal
+    const borrowRate = tokenReserve.borrowApr / 10000 //convert from fixed point to decimal
 
     const supplyCompoundingFactor = getCompoundingFactor(supplyRate, changeInTime)
     const borrowCompoundingFactor = getCompoundingFactor(borrowRate, changeInTime)

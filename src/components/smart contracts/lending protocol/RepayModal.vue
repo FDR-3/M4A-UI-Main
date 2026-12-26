@@ -528,8 +528,8 @@
     //Token Reserve Borrow Interest Index = Old Borrow Interest Index * Taylor Series 4th Order Interest Calculation: e^x = 1 + x + (x^2 / 2!) + (x^3 / 3!) + (x^4 / 4!)
     const oldTime = Number(tokenReserve.lastLendingActivityTimeStamp)
     const changeInTime = timeStamp - oldTime
-    const borrowApy = tokenReserve.borrowApy / 10000 //convert from fixed point to decimal
-    const borrowCompoundingFactor = getCompoundingFactor(borrowApy, changeInTime)
+    const borrowApr = tokenReserve.borrowApr / 10_000 //convert from fixed point to decimal
+    const borrowCompoundingFactor = getCompoundingFactor(borrowApr, changeInTime)
 
     tokenReserve.newBorrowInterestChangeIndex = Number(tokenReserve.borrowInterestChangeIndex) * borrowCompoundingFactor
   }

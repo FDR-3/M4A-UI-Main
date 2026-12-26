@@ -11,10 +11,10 @@ timeStamp: number)
   //Token Reserve Supply Interest Index = Old Supply Interest Index * (1 + Supply APY * Δt/Seconds in a Year)
   const oldTime = Number(tokenReserve.lastLendingActivityTimeStamp)
   const changeInTime = timeStamp - oldTime
-  const supplyApy = tokenReserve.supplyApy / 10000 //convert from fixed point to decimal
+  const supplyApr = tokenReserve.supplyApr / 10000 //convert from fixed point to decimal
 
-  const supplyCompoundingFactor = getCompoundingFactor(supplyApy, changeInTime)
-  //const newSupplyInterestChangeIndex = Number(tokenReserve.supplyInterestChangeIndex) * (1 + supplyApy * changeInTime / SECONDS_IN_A_YEAR)
+  const supplyCompoundingFactor = getCompoundingFactor(supplyApr, changeInTime)
+  //const newSupplyInterestChangeIndex = Number(tokenReserve.supplyInterestChangeIndex) * (1 + supplyApr * changeInTime / SECONDS_IN_A_YEAR)
   const newSupplyInterestChangeIndex = Number(tokenReserve.supplyInterestChangeIndex) * supplyCompoundingFactor
 
   //For tab accounts initialized with no deposits, keeps from dividing by zero
@@ -56,13 +56,13 @@ originalBorrowedAmount: number,
 userBorrowInterestChangeIndex: number,
 timeStamp: number)
 {
-  //Token Reserve Borrow Interest Index = Old Borrow Interest Index * (1 + Borrow APY * Δt/Seconds in a Year)
+  //Token Reserve Borrow Interest Index = Old Borrow Interest Index * (1 + Borrow APR * Δt/Seconds in a Year)
   const oldTime = Number(tokenReserve.lastLendingActivityTimeStamp)
   const changeInTime = timeStamp - oldTime
-  const borrowApy = tokenReserve.borrowApy / 10000 //convert from fixed point to decimal
+  const borrowApr = tokenReserve.borrowApr / 10000 //convert from fixed point to decimal
 
-  const borrowCompoundingFactor = getCompoundingFactor(borrowApy, changeInTime)
-  //const newBorrowInterestChangeIndex = Number(tokenReserve.borrowInterestChangeIndex) * (1 + borrowApy * changeInTime / SECONDS_IN_A_YEAR)
+  const borrowCompoundingFactor = getCompoundingFactor(borrowApr, changeInTime)
+  //const newBorrowInterestChangeIndex = Number(tokenReserve.borrowInterestChangeIndex) * (1 + borrowApr * changeInTime / SECONDS_IN_A_YEAR)
   const newBorrowInterestChangeIndex = Number(tokenReserve.borrowInterestChangeIndex) * borrowCompoundingFactor
 
   //For tab accounts initialized with no deposits, keeps from dividing by zero
@@ -83,17 +83,17 @@ export function calculateTokenReserveSevenDaySupplyInterestFactor(timeStamp: num
     if(!tokenReserve)
       return [0, 0]
 
-    //Token Reserve Supply Interest Index = Old Supply Interest Index * (1 + Supply APY * Δt/Seconds in a Year)
+    //Token Reserve Supply Interest Index = Old Supply Interest Index * (1 + Supply APR * Δt/Seconds in a Year)
     const oldTime = Number(tokenReserve.lastLendingActivityTimeStamp)
     const timeSinceLastAction = timeStamp - oldTime
-    const supplyApy = tokenReserve.supplyApy / 10000 //convert from fixed point to decimal
-    const supplyCompoundingFactor = getCompoundingFactor(supplyApy, timeSinceLastAction)
+    const supplyApr = tokenReserve.supplyApr / 10000 //convert from fixed point to decimal
+    const supplyCompoundingFactor = getCompoundingFactor(supplyApr, timeSinceLastAction)
 
     //1. First, calculate what the index is *right now* based on stale chain data
     const currentAccruedIndex = Number(tokenReserve.supplyInterestChangeIndex) * supplyCompoundingFactor
 
     //2. Next, project *only* 7 days into the future from the current accrued index
-    const sevenDayCompoundingFactor = getCompoundingFactor(supplyApy, SECONDS_IN_A_WEEK)
+    const sevenDayCompoundingFactor = getCompoundingFactor(supplyApr, SECONDS_IN_A_WEEK)
     const projectedSevenDayIndex = currentAccruedIndex * sevenDayCompoundingFactor
 
     return [currentAccruedIndex, projectedSevenDayIndex]
@@ -120,8 +120,8 @@ function calculateTokenReserveInterestChangeIndex(timeStamp: number)
     //Token Reserve Supply Interest Index = Old Supply Interest Index * (1 + Supply APY * Δt/Seconds in a Year)
     const oldTime = Number(tokenReserve.lastLendingActivityTimeStamp)
     const changeInTime = timeStamp - oldTime
-    const supplyApy = tokenReserve.supplyApy / 10000 //convert from fixed point to decimal
-    const borrowApy = tokenReserve.borrowApy / 10000 //convert from fixed point to decimal
+    const supplyApy = tokenReserve.supplyApr / 10000 //convert from fixed point to decimal
+    const borrowApy = tokenReserve.borrowApr / 10000 //convert from fixed point to decimal
 
     tokenReserve.newSupplyInterestChangeIndex = Number(tokenReserve.supplyInterestChangeIndex) * (1 + supplyApy * changeInTime / SECONDS_IN_A_YEAR)
     tokenReserve.newBorrowInterestChangeIndex = Number(tokenReserve.borrowInterestChangeIndex) * (1 + borrowApy * changeInTime / SECONDS_IN_A_YEAR)

@@ -166,8 +166,8 @@
           </div>
 
           <div>
-            Fixed Borrow APY:
-            <ion-text :color="mobileMarketData[tokenSelect-1]?.useFixedBorrowApy ? 'green' : 'red'">{{mobileMarketData[tokenSelect-1]?.useFixedBorrowAPYString }}</ion-text>
+            Fixed Borrow APR:
+            <ion-text :color="mobileMarketData[tokenSelect-1]?.useFixedBorrowApr ? 'green' : 'red'">{{mobileMarketData[tokenSelect-1]?.useFixedBorrowAPRString }}</ion-text>
           </div>
 
           <div>

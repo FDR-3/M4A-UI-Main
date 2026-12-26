@@ -18,7 +18,7 @@
         'supplyAPYString',
         'borrowAPYString',
         'baseBorrowAPRString',
-        'useFixedBorrowApy',
+        'useFixedBorrowApr',
         'utilizationRateString',
         'solvencyInsuranceFeeRateString',
         'globalLimitString',
@@ -69,7 +69,7 @@
           {{slotProps.data.baseBorrowAPRString }}
         </template>
       </Column>
-      <Column field="useFixedBorrowApy" header="Use Fixed Borrow APY%" style="width: 0%" sortable></Column>
+      <Column field="useFixedBorrowApr" header="Use Fixed Borrow APR%" style="width: 0%" sortable></Column>
       <Column field="utilizationRate" header="Utilization Rate%" style="width: 0%" sortable>
         <template #body="slotProps">
           {{slotProps.data.utilizationRateString }}
@@ -131,7 +131,7 @@
                 event.name,
                 event.solvencyInsuranceFeeRate,
                 event.baseBorrowAPR,
-                event.useFixedBorrowApy,
+                event.useFixedBorrowApr,
                 event.globalLimit)"
               >
                 <ion-label color="dark" class="noClickEvent">Edit TokenReserve</ion-label>
@@ -253,7 +253,7 @@
     event.value.name = rowData.name
     event.value.solvencyInsuranceFeeRate = rowData.solvencyInsuranceFeeRate
     event.value.baseBorrowAPR = rowData.baseBorrowAPR
-    event.value.useFixedBorrowApy = rowData.useFixedBorrowApy
+    event.value.useFixedBorrowApr = rowData.useFixedBorrowApr
     event.value.globalLimit = rowData.globalLimit
     actionsPopoverOpen.value = true
   }
@@ -284,9 +284,8 @@
       processedTableData[i].source = tokenInfo.source
       processedTableData[i].tokenReserveATA = tokenInfo.ata
 
-      //Todo: Update APY to be APR where appropriate after updating smart contract to next version
-      const supplyRate = processedTableData[i].supplyApy / 10_000 //Convert to decimal from fixed point notation
-      const borrowRate = processedTableData[i].borrowApy / 10_000 //Convert to decimal from fixed point notation
+      const supplyRate = processedTableData[i].supplyApr / 10_000 //Convert to decimal from fixed point notation
+      const borrowRate = processedTableData[i].borrowApr / 10_000 //Convert to decimal from fixed point notation
       const totalFeeRate = Math.min((300/*Assuming 3% submarket fee*/ + (processedTableData[i].solvencyInsuranceFeeRate * 100)), 10_000) / 10_000
       const netSupplyAPY = (Math.pow((1 + supplyRate/SECONDS_IN_A_YEAR), SECONDS_IN_A_YEAR) -1) * (1 - totalFeeRate)
       const netBorrowAPY = (Math.pow((1 + borrowRate/SECONDS_IN_A_YEAR), SECONDS_IN_A_YEAR) -1)
@@ -299,7 +298,7 @@
       processedTableData[i].borrowAPYString = processedTableData[i].borrowAPY.toLocaleString('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2 }) + '%'
-      processedTableData[i].baseBorrowAPR = processedTableData[i].baseBorrowApy / 100 //Convert to decimal from fixed point notation
+      processedTableData[i].baseBorrowAPR = processedTableData[i].baseBorrowApr / 100 //Convert to decimal from fixed point notation
       processedTableData[i].baseBorrowAPRString = processedTableData[i].baseBorrowAPR.toLocaleString('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2 }) + '%'

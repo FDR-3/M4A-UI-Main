@@ -19,7 +19,7 @@
         'supplyAPYString',
         'borrowAPYString',
         'baseBorrowAPRString',
-        'useFixedBorrowAPYString',
+        'useFixedBorrowAPRString',
         'utilizationRateString',
         'depositsString',
         'borrowsString',
@@ -140,9 +140,9 @@
           {{slotProps.data.baseBorrowAPRString }}
         </template>
       </Column>
-      <Column field="useFixedBorrowApy" header="Fixed Borrow APY" style="width: 0%" sortable>
+      <Column field="useFixedBorrowApr" header="Fixed Borrow APR" style="width: 0%" sortable>
         <template #body="slotProps">
-          <ion-text :color="slotProps.data.useFixedBorrowApy ? 'green' : 'red'">{{slotProps.data.useFixedBorrowAPYString }}</ion-text>
+          <ion-text :color="slotProps.data.useFixedBorrowApr ? 'green' : 'red'">{{slotProps.data.useFixedBorrowAPRString }}</ion-text>
         </template>
       </Column>
       <Column field="globalLimit" header="Global Deposit Limit" style="width: 0%" sortable>
@@ -210,7 +210,7 @@
         'supplyAPYString',
         'borrowAPYString',
         'baseBorrowAPRString',
-        'useFixedBorrowAPYString',
+        'useFixedBorrowAPRString',
         'utilizationRateString',
         'depositsString',
         'borrowsString',
@@ -268,9 +268,9 @@
           {{slotProps.data.baseBorrowAPRString }}
         </template>
       </Column>
-      <Column field="useFixedBorrowApy" header="Fixed Borrow APY" style="width: 0%" sortable>
+      <Column field="useFixedBorrowApr" header="Fixed Borrow APR" style="width: 0%" sortable>
         <template #body="slotProps">
-          <ion-text :color="slotProps.data.useFixedBorrowApy ? 'green' : 'red'">{{slotProps.data.useFixedBorrowAPYString }}</ion-text>
+          <ion-text :color="slotProps.data.useFixedBorrowApr ? 'green' : 'red'">{{slotProps.data.useFixedBorrowAPRString }}</ion-text>
         </template>
       </Column>
       <Column field="globalLimit" header="Global Deposit Limit" style="width: 0%" sortable>
@@ -517,9 +517,9 @@
       {
         const tokenReserve = tokenReservesHashMap.map.get(StableCoins[i].tokenId)
         if(tokenReserve)
-        { //Todo: Update APY to be APR where appropriate after updating smart contract to next version
-          const supplyRate = tokenReserve.supplyApy / 10_000 //Convert to decimal from fixed point notation
-          const borrowRate = tokenReserve.borrowApy / 10_000 //Convert to decimal from fixed point notation
+        {
+          const supplyRate = tokenReserve.supplyApr / 10_000 //Convert to decimal from fixed point notation
+          const borrowRate = tokenReserve.borrowApr / 10_000 //Convert to decimal from fixed point notation
           const totalFeeRate = Math.min((300/*Assuming 3% submarket fee*/ + (tokenReserve.solvencyInsuranceFeeRate * 100)), 10_000) / 10_000
           const netSupplyAPY = (Math.pow((1 + supplyRate/SECONDS_IN_A_YEAR), SECONDS_IN_A_YEAR) -1) * (1 - totalFeeRate)
           const netBorrowAPY = (Math.pow((1 + borrowRate/SECONDS_IN_A_YEAR), SECONDS_IN_A_YEAR) -1)
@@ -532,12 +532,12 @@
           StableCoins[i].borrowAPYString = StableCoins[i].borrowAPY.toLocaleString('en-US', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2 }) + '%'
-          StableCoins[i].baseBorrowAPR = tokenReserve.baseBorrowApy / 100 //Convert to percent from fixed point notation 
+          StableCoins[i].baseBorrowAPR = tokenReserve.baseBorrowApr / 100 //Convert to percent from fixed point notation 
           StableCoins[i].baseBorrowAPRString = StableCoins[i].baseBorrowAPR.toLocaleString('en-US', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2 }) + '%'
-          StableCoins[i].useFixedBorrowApy = tokenReserve.useFixedBorrowApy
-          StableCoins[i].useFixedBorrowAPYString = tokenReserve.useFixedBorrowApy.toString()
+          StableCoins[i].useFixedBorrowApr = tokenReserve.useFixedBorrowApr
+          StableCoins[i].useFixedBorrowAPRString = tokenReserve.useFixedBorrowApr.toString()
           StableCoins[i].utilizationRate = tokenReserve.utilizationRate / 100 //Convert to percent from fixed point notation 
           StableCoins[i].utilizationRateString = StableCoins[i].utilizationRate.toLocaleString('en-US', {
           minimumFractionDigits: 2,
@@ -582,9 +582,9 @@
       {
         const tokenReserve = tokenReservesHashMap.map.get(CryptoCurrency[i].tokenId)
         if(tokenReserve)
-        { //Todo: Update APY to be APR where appropriate after updating smart contract to next version
-          const supplyRate = tokenReserve.supplyApy / 10_000 //Convert to decimal from fixed point notation
-          const borrowRate = tokenReserve.borrowApy / 10_000 //Convert to decimal from fixed point notation
+        {
+          const supplyRate = tokenReserve.supplyApr / 10_000 //Convert to decimal from fixed point notation
+          const borrowRate = tokenReserve.borrowApr / 10_000 //Convert to decimal from fixed point notation
           const totalFeeRate = Math.min((300/*Assuming 3% submarket fee*/ + (tokenReserve.solvencyInsuranceFeeRate * 100)), 10_000) / 10_000
           const netSupplyAPY = (Math.pow((1 + supplyRate/SECONDS_IN_A_YEAR), SECONDS_IN_A_YEAR) -1) * (1 - totalFeeRate)
           const netBorrowAPY = (Math.pow((1 + borrowRate/SECONDS_IN_A_YEAR), SECONDS_IN_A_YEAR) -1)
@@ -597,12 +597,12 @@
           CryptoCurrency[i].borrowAPYString = CryptoCurrency[i].borrowAPY.toLocaleString('en-US', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2 }) + '%'
-          CryptoCurrency[i].baseBorrowAPR = tokenReserve.baseBorrowApy / 100 //Convert to percent from fixed point notation 
+          CryptoCurrency[i].baseBorrowAPR = tokenReserve.baseBorrowApr / 100 //Convert to percent from fixed point notation 
           CryptoCurrency[i].baseBorrowAPRString = CryptoCurrency[i].baseBorrowAPR.toLocaleString('en-US', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2 }) + '%'
-          CryptoCurrency[i].useFixedBorrowApy = tokenReserve.useFixedBorrowApy
-          CryptoCurrency[i].useFixedBorrowAPYString = tokenReserve.useFixedBorrowApy.toString()
+          CryptoCurrency[i].useFixedBorrowApr = tokenReserve.useFixedBorrowApr
+          CryptoCurrency[i].useFixedBorrowAPRString = tokenReserve.useFixedBorrowApr.toString()
           CryptoCurrency[i].utilizationRate = tokenReserve.utilizationRate / 100
           CryptoCurrency[i].utilizationRateString = CryptoCurrency[i].utilizationRate.toLocaleString('en-US', {
           minimumFractionDigits: 2,
