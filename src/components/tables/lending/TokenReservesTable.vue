@@ -45,8 +45,8 @@
               <div class="divSlideContent">
                 <div class="beamOverlay"></div>
                 <TokenReserveChart
-                :depositedValue="Number(totalDepositedValue)"
-                :borrowedValue="Number(totalBorrowedValue)"
+                :depositedValue="Number(totalDepositedValue.replace(/,/g, ''))"
+                :borrowedValue="Number(totalBorrowedValue.replace(/,/g, ''))"
                 :depositedAmountHistoryHashMap="depositedAmountHistoryHashMap"
                 :borrowedAmountHistoryHashMap="borrowedAmountHistoryHashMap"/>
               </div>
