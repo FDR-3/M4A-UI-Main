@@ -1985,16 +1985,9 @@
     {
       const remainingTabAccounts = lendingUserRemainingTabAccountListHashMap.map.get(connectedWallet.addressString + accountSelect.value.toString())
       var instructionsToSend = []
-      var lookUpTableAccounts = []
       var refreshingUserRemainingAccounts = []
-      
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      //Get Lending User Look Up Table Account
-      lookUpTableAccounts.push(connectedWallet.lendingUserLookUpTableAccount)
     
-      const [uniqueTokenIds, createMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts, subMarketOwnerArray] =
+      const [uniqueTokenIds, createMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts] =
       await getNeccessaryRefreshInstructionData(remainingTabAccounts, connectedWallet.publicKey, accountSelect.value)
 
       const uniqueTokenReserveRemainingAccounts = getTokenReserveRemainingAccounts(uniqueTokenIds)
@@ -2025,7 +2018,7 @@
       instructionsToSend.push(...createMonthlyStatementInstructions)
       instructionsToSend.push(refreshUserHealthAndTokenReservesInstruction)
 
-      const signedTransactions = await userSignsLendingTransactions(instructionsToSend, lookUpTableAccounts)
+      const signedTransactions = await userSignsLendingTransactions(instructionsToSend)
 
       for(var i=0; i<signedTransactions.length; i++)
       {

@@ -86,7 +86,7 @@
 
   const chatContracts = ["Version 1 (BETA)"/*, "Version 2"*/]
   const alertContracts = ["Version 1 (BETA)"/*, "Version 2"*/]
-  const lendingContracts = ["Version 1 (BETA)"/*, "Version 2"*/]
+  const lendingContracts = ["Version 1 (BETA)", "Version 1.1 (BETA)"]
   const m4aContracts = ["Version 1 (SC BETA)"/*, "Version 2"*/]
 
   var selectedChatContractIndex: number

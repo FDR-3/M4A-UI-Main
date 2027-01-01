@@ -139,7 +139,7 @@
               
               <ion-button
               v-if="connectedWallet.addressString==solvencyTreasuryWalletPublicKeyString &&
-              anchorPrograms.isLendingProtocolReady && connectedWallet.lendingUserLUTAccountReady"
+              anchorPrograms.isLendingProtocolReady"
               fill="clear"
               @click="collectSolvencyFees()"
               >
@@ -149,7 +149,7 @@
 
               <ion-button
                 v-if="connectedWallet.addressString==adminAccounts.liquidationTreasuryAddress.toString() &&
-                anchorPrograms.isLendingProtocolReady && connectedWallet.lendingUserLUTAccountReady"
+                anchorPrograms.isLendingProtocolReady"
                 fill="clear"
                 @click="collectLiquidationFees()"
                 >
@@ -172,7 +172,7 @@
   import { FilterMatchMode } from '@primevue/core/api'
   import { search } from 'ionicons/icons'
   import { tokenReserves, tokenReserveFontEndInfoHashMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
-  import { getLendingUserLookUpTableAddressAndInstructions, sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
+  import { sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
   import { PublicKey } from "@solana/web3.js"
   import { copyAddress,
     copyTreasuryATAText,
@@ -329,14 +329,7 @@
   {
     try
     {
-      var lookUpTableAccounts = []
-
-      var [lendingUserLookUpTableAddress, instructionsToSend, creatingNewLookUpTable] = await getLendingUserLookUpTableAddressAndInstructions(connectedWallet.publicKey,
-      adminAccounts.solvencyTreasuryLendingAccountIndex, //Use Solvency account index 0
-      connectedWallet.lendingUserLookUpTableAccount,
-      event.value.tokenId,
-      adminAccounts.lendingCEOAddressKey,
-      0) //Solvency Fees are collected to a wallet to keep it separate from the Lending Protocol. The Submarket choice is just to determine which Tab and Monthly Statement account will get updated
+      var instructionsToSend = []
 
       const tokenInfo = tokenReserveFontEndInfoHashMap.get(event.value.tokenId)
       tokenProgram = tokenInfo.tokenProgram
@@ -345,24 +338,14 @@
       (
         0, //Solvency Fees are collected to a wallet to keep it separate from the Lending Protocol. The Submarket choice is just to determine which Tab and Monthly Statement account will get updated
         adminAccounts.solvencyTreasuryLendingAccountIndex, //Use Solvency account index 0
-        null,
-        creatingNewLookUpTable ? lendingUserLookUpTableAddress : null
+        null
       )
       .accounts({ subMarketOwner: adminAccounts.lendingCEOAddressKey, tokenMint: event.value.tokenMintAddress, tokenProgram: tokenProgram })
       .instruction()
 
       instructionsToSend.push(claimSolvencyInsuranceFeesInstruction)
 
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      //Not worth getting submarket when it's just 1 account in this case. It's 32 bytes by itself, the look up table account would be 35 bytes
-
-      //Get Lending User Look Up Table Account
-      if(connectedWallet.lendingUserLookUpTableAccount)//Won't be available if first lending action
-        lookUpTableAccounts.push(connectedWallet.lendingUserLookUpTableAccount)
-
-      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend, lookUpTableAccounts)
+      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend)
 
       await confirmLendingTransaction(tx, toast, "claim_solvency_insurance_fees")
 
@@ -379,37 +362,20 @@
   { 
     try
     {
-      var lookUpTableAccounts = []
-
-      var [lendingUserLookUpTableAddress, instructionsToSend, creatingNewLookUpTable] = await getLendingUserLookUpTableAddressAndInstructions(connectedWallet.publicKey,
-      adminAccounts.hodlTreasuryLendingAccountIndex, //Use HODL account index 0
-      connectedWallet.lendingUserLookUpTableAccount,
-      event.value.tokenId,
-      adminAccounts.lendingCEOAddressKey,
-      1) //Use Submarket Index 1, HODL Treasury uses the 100% fee submarket, so it should collect in that sub market. Solvency Fees come from the Token Reserve but you choose which Sub Market to Credit.
+      var instructionsToSend = []
 
       const claimLiquidationFeesInstruction = await anchorPrograms.lending.lendingProgram.methods.claimLiquidationFees
       (
         1, //Use Submarket Index 1, HODL Treasury uses the 100% fee submarket, so it should collect in that sub market. Solvency Fees come from the Token Reserve but you choose which Sub Market to Credit.
         adminAccounts.hodlTreasuryLendingAccountIndex, //Use HODL account index 0
-        null,
-        creatingNewLookUpTable ? lendingUserLookUpTableAddress : null
+        null
       )
       .accounts({ tokenMintAddress: event.value.tokenMintAddress, subMarketOwner: adminAccounts.lendingCEOAddressKey })
       .instruction()
 
       instructionsToSend.push(claimLiquidationFeesInstruction)
 
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      //Not worth getting submarket when it's just 1 account in this case. It's 32 bytes by itself, the look up table account would be 35 bytes
-
-      //Get Lending User Look Up Table Account
-      if(connectedWallet.lendingUserLookUpTableAccount)//Won't be available if first lending action
-        lookUpTableAccounts.push(connectedWallet.lendingUserLookUpTableAccount)
-
-      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend, lookUpTableAccounts)
+      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend)
 
       await confirmLendingTransaction(tx, toast, "claim_liquidation_fees")
 

@@ -91,7 +91,7 @@
         Close Temp Price Account
       </ion-button>
     </div>
-    <div v-else-if="anchorPrograms.isLendingProtocolReady && connectedWallet.lendingUserLUTAccountReady">
+    <div v-else-if="anchorPrograms.isLendingProtocolReady">
       <div class="smallMarginTop nSmallMarginBottom">
         <InfoButton :infoMessage="repayInfoMSG" :openSide="'top'"/>
         <ion-button
@@ -103,10 +103,6 @@
         >
           Repay
         </ion-button>
-      </div>
-
-      <div v-if="connectedWallet.missingLUTAddresses.length >= 1" class="tinyMarginTop nSmallMarginBottom">
-        <AddMissingUserLUTAddresses/>
       </div>
     </div>
     <ion-text v-else>Loading</ion-text>
@@ -135,7 +131,7 @@
     closeTempOraclePriceData,
     TEMP_PRICE_ACCOUNT_ALIVE_MSG } from '/src/assets/contracts/Solana/LendingProtocol.vue'
   import { tokenReservesHashMap, tokenReserveFontEndInfoHashMap, tokenIdHashMap, priceObjectMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
-  import { subMarketsHashMap, subMarketLookUpTableByOwnerHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
+  import { subMarketsHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
   import { lendingUserTabAccountsHashMap,
     lendingUserTabAccountListHashMap,
     lendingUserRemainingTabAccountListHashMap } from '/src/assets/globalStates/lending/LendingUsers.vue'
@@ -146,7 +142,6 @@
   import { unixData } from '/src/assets/globalStates/AnchorPrograms.vue'
   import HealthFactorSmall from '/src/components/smart contracts/lending protocol/HealthFactorSmall.vue'
   import { calculateNewBalance, calculateNewDebtBalance, getCompoundingFactor  } from './InterestCalcHelpers.ts'
-  import AddMissingUserLUTAddresses from '/src/components/smart contracts/lending protocol/AddMissingUserLUTAddresses.vue'
   import CurrentMonthlyStatement from './CurrentMonthlyStatement.vue'
   import * as bs58 from 'bs58'
 
@@ -562,12 +557,11 @@
   {
     const remainingTabAccounts = lendingUserRemainingTabAccountListHashMap.map.get(connectedWallet.addressString + accountSelect.value.toString())
     var instructionsToSend = []
-    var lookUpTableAccounts = []
     var refreshingUserRemainingAccounts = []
 
     try
     {
-      const [uniqueTokenIds, createMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts, subMarketOwnerArray] =
+      const [uniqueTokenIds, createMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts] =
       await getNeccessaryRefreshInstructionData(remainingTabAccounts, connectedWallet.publicKey, accountSelect.value)
 
       const uniqueTokenReserveRemainingAccounts = getTokenReserveRemainingAccounts(uniqueTokenIds)
@@ -605,33 +599,16 @@
       instructionsToSend.push(refreshUserHealthAndTokenReservesInstruction)
       instructionsToSend.push(repayInstruction)
 
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
+      const signedTransactions = await userSignsLendingTransactions(instructionsToSend)
 
-      //Get SubMarket Look Up Table
-      //Only worth if there are 2 or more submarkets of the same owner.
-      for(var i=0; i<subMarketOwnerArray.length; i++)
-      {
-        if(subMarketOwnerArray[i].count >= 2)
-        {
-          const subMarketLookTableAccount = subMarketLookUpTableByOwnerHashMap.map.get(subMarketOwnerArray[i].subMarketOwnerAddress)
-          lookUpTableAccounts.push(subMarketLookTableAccount)
-        }
-      }
-
-      //Get Lending User Look Up Table Account
-      lookUpTableAccounts.push(connectedWallet.lendingUserLookUpTableAccount)
-      console.log("here0.1")
-      const signedTransactions = await userSignsLendingTransactions(instructionsToSend, lookUpTableAccounts)
-      console.log("here0.2")
       for(var i=0; i<signedTransactions.length; i++)
       {
         const size = signedTransactions[i].serialize().length
         console.log(`Signed Transaction Size: ${size} bytes`)
       }
-      console.log("here1")
+
       await bundleProtocolPriceTransactions([...uniqueTokenIds], signedTransactions)
-      console.log("here2")
+
       var userTxs = []
   
       for(var i=0; i<signedTransactions.length; i++)

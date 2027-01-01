@@ -79,16 +79,9 @@
     copyTokenMintAddressText,
     isValidSolanaPublicKey,
     confirmLendingTransaction,
-    doesKeyExistInLookUpTable,
     toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
-  import { tokenAddressStrings } from '/src/assets/constants/Addresses.ts'
   import { getUserNextSubMarketIndex,
-    getSubMarketPDA,
-    getSubMarketOwnerLookUpTablePDA,
     sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
-  import { tokenReservesHashMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
-  import { subMarketLookUpTableByOwnerHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
-  import { AddressLookupTableProgram } from '@solana/web3.js'
   import InfoButton from '/src/components/help/InfoButton.vue'
 
   const toast = inject('toast')
@@ -168,76 +161,20 @@
     try
     {
       var instructionsToSend = []
-      var lookUpTableAccounts = []
-
-      var createLookUpTableInstruction = undefined
-      var lookUpTableAddress = undefined
-      var creatingNewLookUpTable = false
-
-      //Check if Sub Market Owner Look Up Table Account has already been initialized
-      const subMarketOwnerLookUpTableAccount = subMarketLookUpTableByOwnerHashMap.map.get(connectedWallet.addressString)
-      if(!subMarketOwnerLookUpTableAccount)
-      {
-        const slot = await anchorPrograms.lending.lendingProgram.provider.connection.getSlot(); //Need a semi colon before a tuple reassignment.
-
-        [createLookUpTableInstruction, lookUpTableAddress] = 
-        AddressLookupTableProgram.createLookupTable({
-          authority: connectedWallet.publicKey,
-          payer: connectedWallet.publicKey,
-          recentSlot: slot
-        })
-
-        instructionsToSend.push(createLookUpTableInstruction)
-        creatingNewLookUpTable = true
-
-        const subMarketOwnerLookUpTablePDA = getSubMarketOwnerLookUpTablePDA(connectedWallet.publicKey)
-        const extendLookUpTableInstruction = AddressLookupTableProgram.extendLookupTable(
-        {
-          authority: connectedWallet.publicKey,
-          payer: connectedWallet.publicKey,
-          lookupTable: lookUpTableAddress,
-          addresses: [subMarketOwnerLookUpTablePDA]
-        })
-
-        instructionsToSend.push(extendLookUpTableInstruction)
-      }
-      else
-        lookUpTableAddress = subMarketOwnerLookUpTableAccount.key
 
       const userNextSubMarketIndex = getUserNextSubMarketIndex(selectedTokenId, connectedWallet.addressString)
-      const tokenReserve = tokenReservesHashMap.map.get(selectedTokenId)
-      const subMarketPDA = getSubMarketPDA(tokenReserve.tokenId, connectedWallet.publicKey, userNextSubMarketIndex)
-
-      if(!doesKeyExistInLookUpTable(subMarketOwnerLookUpTableAccount, subMarketPDA))
-      {
-        const extendLookUpTableInstruction = AddressLookupTableProgram.extendLookupTable(
-        {
-          authority: connectedWallet.publicKey,
-          payer: connectedWallet.publicKey,
-          lookupTable: lookUpTableAddress,
-          addresses: [subMarketPDA]
-        })
-
-        instructionsToSend.push(extendLookUpTableInstruction)
-      }
 
       const createSubMarketInstruction = await anchorPrograms.lending.lendingProgram.methods.createSubMarket
       (
         userNextSubMarketIndex,
-        feePercentage.value * 100,//convert to fixedpoint notation
-        creatingNewLookUpTable ? lookUpTableAddress : null//It's cheaper to pass in null when the value isn't needed
+        feePercentage.value * 100//convert to fixedpoint notation
       )
       .accounts({ tokenMintAddress: selectedTokenMintAddress, feeCollectorAddress: new PublicKey(feeCollectorAddress.value) })
       .instruction()
 
       instructionsToSend.push(createSubMarketInstruction)
 
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      //Not worth getting Submarket look up table for just subMarketOwnerLookUpTableAccount, you'll never have the submarket as well in time cause you're creating it here.
-
-      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend, lookUpTableAccounts)
+      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend)
 
       await confirmLendingTransaction(tx, toast, "create_sub_market")
 

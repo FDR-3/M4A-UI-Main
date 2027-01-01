@@ -123,7 +123,7 @@
     >
       Connect wallet to deposit
     </ion-text>
-    <div v-else-if="anchorPrograms.isLendingProtocolReady && connectedWallet.lendingUserLUTAccountReady" class="mediumSmallMarginTop nTinyMarginBottom">
+    <div v-else-if="anchorPrograms.isLendingProtocolReady" class="mediumSmallMarginTop nTinyMarginBottom">
       <div>
         <InfoButton :infoMessage="depositInfoMSG" :openSide="'top'"/>
         <ion-button
@@ -133,9 +133,6 @@
         >
           Deposit
         </ion-button>
-      </div>
-      <div v-if="connectedWallet.missingLUTAddresses.length >= 1" class="tinyMarginTop nSmallMarginBottom">
-        <AddMissingUserLUTAddresses/>
       </div>
     </div>
     <ion-text v-else>Loading</ion-text>
@@ -162,8 +159,8 @@
     toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
   import { tokenReservesHashMap, tokenReserveFontEndInfoHashMap, tokenIdHashMap, priceObjectMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
   import { subMarketsHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
-  import { lendingUserAccountsHashMap, lendingUserTabAccountsHashMap, lendingUserTabAccountListHashMap } from '/src/assets/globalStates/lending/LendingUsers.vue'
-  import { getLendingUserLookUpTableAddressAndInstructions, sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
+  import { lendingUserHashMap, lendingUserAccountsHashMap, lendingUserTabAccountsHashMap, lendingUserTabAccountListHashMap } from '/src/assets/globalStates/lending/LendingUsers.vue'
+  import { sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
   import { tokenAddressStrings, tokenDecimalHashMap } from '/src/assets/constants/Addresses.ts'
   import InfoButton from '/src/components/help/InfoButton.vue'
   import * as anchor from "@coral-xyz/anchor"
@@ -171,7 +168,6 @@
   import HealthFactorSmall from '/src/components/smart contracts/lending protocol/HealthFactorSmall.vue'
   import { unixData } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { calculateNewBalance, calculateNewDebtBalance, getCompoundingFactor } from './InterestCalcHelpers.ts'
-  import AddMissingUserLUTAddresses from '/src/components/smart contracts/lending protocol/AddMissingUserLUTAddresses.vue'
   import CurrentMonthlyStatement from './CurrentMonthlyStatement.vue'
 
   const toast = inject('toast')
@@ -672,37 +668,26 @@
   {
     try
     {
-      var lookUpTableAccounts = []
+      var instructionsToSend = []
 
-      var [lendingUserLookUpTableAddress, instructionsToSend, creatingNewLookUpTable] = await getLendingUserLookUpTableAddressAndInstructions(connectedWallet.publicKey,
-      accountSelect.value,
-      connectedWallet.lendingUserLookUpTableAccount,
-      selectedTokenId,
-      adminAccounts.lendingCEOAddressKey,
-      subMarketSelect.value)
+      var newAccount = false
+      const lendingUserAccount = lendingUserHashMap.map.get(connectedWallet.addressString + accountSelect.value.toString())
+
+      if(!lendingUserAccount)
+        newAccount = true
 
       const depositTokensInstruction = await anchorPrograms.lending.lendingProgram.methods.depositTokens
       (
         subMarketSelect.value,
         accountSelect.value,
         new anchor.BN(depositAmount.value * Math.pow(10, tokenDecimalAmount)),//convert to fixedpoint notation
-        creatingNewLookUpTable ? accountName.value : null,
-        creatingNewLookUpTable ? lendingUserLookUpTableAddress : null
+        newAccount ? accountName.value : null//Transactions are smaller when you don't need to pass in optional variables.
       ).accounts({ tokenMint: selectedTokenMintAddress, subMarketOwner: adminAccounts.lendingCEOAddressKey, tokenProgram: tokenProgram })
       .instruction()
 
       instructionsToSend.push(depositTokensInstruction)
 
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      //Not worth getting Submarket look up table for just 1 subMarket, 1 submarket account is 32 bytes, lookuptable account is 35 bytes minimum.
-
-      //Get Lending User Look Up Table Account
-      if(connectedWallet.lendingUserLookUpTableAccount)//Won't be available on first deposit
-        lookUpTableAccounts.push(connectedWallet.lendingUserLookUpTableAccount)
-
-      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend, lookUpTableAccounts)
+      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend)
 
       await confirmLendingTransaction(tx, toast, "deposit_tokens")
 

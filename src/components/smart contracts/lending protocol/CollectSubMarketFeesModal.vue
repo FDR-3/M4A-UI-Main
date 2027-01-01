@@ -127,7 +127,7 @@
     </div>
 
     <ion-button
-      v-if="anchorPrograms.isLendingProtocolReady && connectedWallet.lendingUserLUTAccountReady"
+      v-if="anchorPrograms.isLendingProtocolReady"
       color="dark"
       @click="claimSubMarketFees()"
       class="mediumSmallMarginTop nTinyMarginBottom"
@@ -158,9 +158,8 @@
     toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
   import { tokenReserveFontEndInfoHashMap, priceObjectMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
-  import { subMarketLookUpTableByOwnerHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
-  import { lendingUserAccountsHashMap } from '/src/assets/globalStates/lending/LendingUsers.vue'
-  import { getLendingUserLookUpTableAddressAndInstructions, sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
+  import { lendingUserHashMap, lendingUserAccountsHashMap } from '/src/assets/globalStates/lending/LendingUsers.vue'
+  import { sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
   import { subMarketOwnerHashMap, subMarketByTokenIdAndOwnerHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
   import { getCustomOrTrimmedUserDisplayName } from '/src/assets/contracts/Solana/ChatProtocol.vue'
   import { trimAddress } from '/src/assets/contracts/WalletHelper.vue'
@@ -491,26 +490,21 @@
 
     try
     {
-      var lookUpTableAccounts = []
       var instructionsToSend: anchor.web3.TransactionInstruction[] = []
-      var creatingNewLookUpTable = false
-      var lendingUserLookUpTableAddress: PublicKey
+
+      var newAccount = false
+      const lendingUserAccount = lendingUserHashMap.map.get(connectedWallet.addressString + accountSelect.value.toString())
+
+      if(!lendingUserAccount)
+        newAccount = true
       
       if(initialSubMarketOwnerAddress.toString() == destinationSubMarketOwnerAddress.toString() && initialSubMarketIndex == destinationSubMarketSelect.value)
       {
-        [lendingUserLookUpTableAddress, instructionsToSend, creatingNewLookUpTable] = await getLendingUserLookUpTableAddressAndInstructions(connectedWallet.publicKey,
-        accountSelect.value,
-        connectedWallet.lendingUserLookUpTableAccount,
-        selectedTokenId,
-        initialSubMarketOwnerAddress,
-        initialSubMarketIndex)
-
         const claimSubMarketFeesInstruction = await anchorPrograms.lending.lendingProgram.methods.claimSubMarketFees
         (
           initialSubMarketIndex,
           accountSelect.value,
-          creatingNewLookUpTable ? accountName.value : null,
-          creatingNewLookUpTable ? lendingUserLookUpTableAddress : null
+          newAccount ? accountName.value : null,//Transactions are smaller when you don't need to pass in optional variables.
         )
         .accounts({ tokenMintAddress: selectedTokenMintAddress, subMarketOwner: initialSubMarketOwnerAddress })
         .instruction()
@@ -520,22 +514,12 @@
       }
       else
       {
-        [lendingUserLookUpTableAddress, instructionsToSend, creatingNewLookUpTable] = await getLendingUserLookUpTableAddressAndInstructions(connectedWallet.publicKey,
-        accountSelect.value,
-        connectedWallet.lendingUserLookUpTableAccount,
-        selectedTokenId,
-        initialSubMarketOwnerAddress,
-        initialSubMarketIndex,
-        destinationSubMarketOwnerAddress,
-        destinationSubMarketSelect.value)
-        
         const claimSubMarketFeesAndDepositInDifferentSubMarketInstruction = await anchorPrograms.lending.lendingProgram.methods.claimSubMarketFeesAndDepositInDifferentSubMarket
         (
           initialSubMarketIndex,
           destinationSubMarketSelect.value,
           accountSelect.value,
-          creatingNewLookUpTable ? accountName.value : null,
-          creatingNewLookUpTable ? lendingUserLookUpTableAddress : null
+          newAccount ? accountName.value : null//Transactions are smaller when you don't need to pass in optional variables.
         )
         .accounts({ 
           tokenMintAddress: selectedTokenMintAddress,
@@ -548,23 +532,7 @@
         functionCallName = "claim_sub_market_fees_and_deposit_in_different_sub_market"
       }
 
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      //Only include look up table if there are 2 different submarkets by the same owner. Lookuptable account cost 35 bytes, single submarket account is 32 bytes
-      //Get Sub Market Look Up Table Account By Owner
-      if((initialSubMarketOwnerAddress.toString() == destinationSubMarketOwnerAddress.toString()) &&
-      (initialSubMarketIndex != destinationSubMarketSelect.value))
-      {
-        const subInitialMarketOwnerLookUpTableAccount = subMarketLookUpTableByOwnerHashMap.map.get(initialSubMarketOwnerAddress.toString())
-        lookUpTableAccounts.push(subInitialMarketOwnerLookUpTableAccount)
-      }
-
-      //Get Lending User Look Up Table Account
-      if(connectedWallet.lendingUserLookUpTableAccount)//Won't be available if first lending action
-        lookUpTableAccounts.push(connectedWallet.lendingUserLookUpTableAccount)
-
-      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend, lookUpTableAccounts)
+      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend)
 
       await confirmLendingTransaction(tx, toast, functionCallName)
 

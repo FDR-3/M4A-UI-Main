@@ -24,7 +24,6 @@
   import { StableCoins, CryptoCurrency  } from '/src/components/tables/lending/Assets.vue'
   import { getCustomOrTrimmedUserDisplayName } from '/src/assets/contracts/Solana/ChatProtocol.vue'
   import { trimAddress,
-    doesKeyExistInLookUpTable,
     parseProgramErrorCode,
     confirmLendingTransaction,
     toastPreTransactionError,
@@ -34,7 +33,6 @@
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { sleep, MAX_RETRY_FETCH, RETRY_TIME_OUT, RETRY_MESSAGE, ERROR_429 } from '/src/assets/helperFunctions/sleep.ts'
   import { PublicKey,
-    AddressLookupTableProgram,
     AddressLookupTableAccount,
     VersionedTransaction,
     TransactionMessage } from "@solana/web3.js"
@@ -1273,234 +1271,7 @@
     return lendingUserTabAccountPDA
   }
 
-  //This is identical for the Deposit, Collect, and Claim functions since user Lending Accounts get created when those are called. Liquidation does as well, but it is slightly different since it has 2 tokens to worry about.
-  export async function getLendingUserLookUpTableAddressAndInstructions(lendingUserAddress: PublicKey,
-  lendingUserAccountIndex: number,
-  lendingUserLookUpTableAccount: AddressLookupTableAccount,
-  selectedTokenId: number,
-  destinationSubMarketOwnerAddress: PublicKey,
-  destinationSubMarketSelect: number,
-  initialSubMarketOwnerAddress: PublicKey | undefined = undefined,
-  initialSubMarketSelect: number | undefined = undefined)
-  {
-    var creatingNewLookUpTable = false
-    var lendingUserLookUpTableInstructionsToSend = []
-    var lendingUserLookUpTableAddress = null
-    var createLookUpTableInstruction: anchor.web3.TransactionInstruction
-    var addressesToExtend = []
-
-    //We don't want to accidently create another Address Look Up Table if we aren't able to fetch the Lending User Accounts for some weird error
-    if(lendingUserHashMap.map == undefined)
-      throw new Error("Lending User hash map is undefined. Cannot proceed.")
-
-    //We don't want to accidently create another Address Look Up Table if we aren't able to fetch the Lending User Tab Accounts for some weird error
-    if(lendingUserTabAccountsHashMap.map == undefined)
-      throw new Error("Lending User Tab hash map is undefined. Cannot proceed.")
-
-    //We don't want to accidently create another Address Look Up Table if we aren't able to fetch the Monthly Statement Accounts for some weird error
-    if(lendingUserMonthlyStatementsHashMap.map == undefined)
-      throw new Error("Monthly Statement hash map is undefined. Cannot proceed.")
-
-    //Check if Lending User Account has been initialized
-    const lendingUserAccount = lendingUserHashMap.map.get(lendingUserAddress.toString() + lendingUserAccountIndex.toString())
-
-    if(!lendingUserAccount)
-    {
-      const slot = await anchorPrograms.lending.lendingProgram.provider.connection.getSlot(); //Need a semi colon before a tuple reassignment.
-
-      [createLookUpTableInstruction, lendingUserLookUpTableAddress] = 
-      AddressLookupTableProgram.createLookupTable({
-        authority: lendingUserAddress,
-        payer: lendingUserAddress,
-        recentSlot: slot
-      })
-
-      lendingUserLookUpTableInstructionsToSend.push(createLookUpTableInstruction)
-      creatingNewLookUpTable = true
-
-      //Determine PDA for new Lending User Account that will be created
-      const lendingUserAccountPDA = getLendingUserAccountPDA(lendingUserAddress, lendingUserAccountIndex)
-
-      if(!doesKeyExistInLookUpTable(lendingUserLookUpTableAccount, lendingUserAccountPDA))
-        addressesToExtend.push(lendingUserAccountPDA)
-    }
-    else
-      lendingUserLookUpTableAddress = lendingUserAccount.lookUpTableAddress
-
-    //Check if Lending User Tab Account has been initialized
-    const lendingUserTabAccount = lendingUserTabAccountsHashMap.map.get(selectedTokenId.toString() +
-    destinationSubMarketOwnerAddress.toString() +
-    destinationSubMarketSelect.toString() +
-    lendingUserAddress.toString() +
-    lendingUserAccountIndex.toString())
-
-    //Add Lending User Tab Account to Lending User Look Up Table if it doesn't exist
-    if(!lendingUserTabAccount)
-    {
-      //Determine PDA for new LendingUserTabAccount that will be created
-      const lendingUserTabAccountPDA = getLendingUserTabAccountPDA(selectedTokenId,
-      destinationSubMarketOwnerAddress,
-      destinationSubMarketSelect,
-      lendingUserAddress,
-      lendingUserAccountIndex)
-
-      if(!doesKeyExistInLookUpTable(lendingUserLookUpTableAccount, lendingUserTabAccountPDA))
-        addressesToExtend.push(lendingUserTabAccountPDA)
-    }
-
-    //Going to try not adding the monthly statement accounts to the lookuptables since there will always be more monthly statements
-    //Check if Monthly Statement Account has been initialized
-    /*const monthlyStatement = lendingUserMonthlyStatementsHashMap.map.get(anchorPrograms.currentStatementMonthNumber.toString() +
-    anchorPrograms.currentStatementYear.toString() +
-    selectedTokenId.toString() +
-    destinationSubMarketOwnerAddress.toString() +
-    destinationSubMarketSelect.toString() +
-    lendingUserAddress.toString() +
-    lendingUserAccountIndex.toString())
-
-    //Add Monthly Statement Account to Lending User Look Up Table if it doesn't exist
-    if(!monthlyStatement)
-    {
-      //Determine PDA for new MonthlyStatementAccount that will be created
-      const monthlyStatementPDA = getLendingUserMonthlyStatementAccountPDA(anchorPrograms.currentStatementMonthNumber,
-      anchorPrograms.currentStatementYear,
-      selectedTokenId,
-      destinationSubMarketOwnerAddress,
-      destinationSubMarketSelect,
-      lendingUserAddress,
-      lendingUserAccountIndex)
-
-      if(!doesKeyExistInLookUpTable(lendingUserLookUpTableAccount, monthlyStatementPDA))
-        addressesToExtend.push(monthlyStatementPDA)
-    }*/
-
-    //This is for the claimSubMarketFeesAndDepositInDifferentSubMarket function
-    if((initialSubMarketOwnerAddress && initialSubMarketSelect) &&
-    (destinationSubMarketOwnerAddress.toString() != initialSubMarketOwnerAddress.toString() ||
-    destinationSubMarketSelect != initialSubMarketSelect))
-    {
-      //Check if Lending User Tab Account has been initialized
-      const lendingUserTabAccount = lendingUserTabAccountsHashMap.map.get(selectedTokenId.toString() +
-      initialSubMarketOwnerAddress.toString() +
-      initialSubMarketSelect.toString() +
-      lendingUserAddress.toString() +
-      lendingUserAccountIndex.toString())
-
-      //Add Lending User Tab Account to Lending User Look Up Table if it doesn't exist
-      if(!lendingUserTabAccount)
-      {
-        //Determine PDA for new LendingUserTabAccount that will be created
-        const lendingUserTabAccountPDA = getLendingUserTabAccountPDA(selectedTokenId,
-        initialSubMarketOwnerAddress,
-        initialSubMarketSelect,
-        lendingUserAddress,
-        lendingUserAccountIndex)
-
-        if(!doesKeyExistInLookUpTable(lendingUserLookUpTableAccount, lendingUserTabAccountPDA))
-          addressesToExtend.push(lendingUserTabAccountPDA)
-      }
-
-      //Going to try not adding the monthly statement accounts to the lookuptables since there will always be more monthly statements
-      //Check if Monthly Statement Account has been initialized
-      /*const monthlyStatement = lendingUserMonthlyStatementsHashMap.map.get(anchorPrograms.currentStatementMonthNumber.toString() +
-      anchorPrograms.currentStatementYear.toString() +
-      selectedTokenId.toString() +
-      initialSubMarketOwnerAddress.toString() +
-      initialSubMarketSelect.toString() +
-      lendingUserAddress.toString() +
-      lendingUserAccountIndex.toString())
-
-      
-      //Add Monthly Statement Account to Lending User Look Up Table if it doesn't exist
-      if(!monthlyStatement)
-      {
-        //Determine PDA for new MonthlyStatementAccount that will be created
-        const monthlyStatementPDA = getLendingUserMonthlyStatementAccountPDA(anchorPrograms.currentStatementMonthNumber,
-        anchorPrograms.currentStatementYear,
-        selectedTokenMintAddress,
-        initialSubMarketOwnerAddress,
-        initialSubMarketSelect,
-        lendingUserAddress,
-        lendingUserAccountIndex)
-
-        if(!doesKeyExistInLookUpTable(lendingUserLookUpTableAccount, monthlyStatementPDA))
-          addressesToExtend.push(monthlyStatementPDA)
-      }*/
-    }
-
-    if(addressesToExtend.length > 0)
-    {
-      const extendLookUpTableInstruction = AddressLookupTableProgram.extendLookupTable(
-      {
-        authority: lendingUserAddress,
-        payer: lendingUserAddress,
-        lookupTable: lendingUserLookUpTableAddress,
-        addresses: addressesToExtend
-      })
-
-      lendingUserLookUpTableInstructionsToSend.push(extendLookUpTableInstruction)
-    }
-
-    return[lendingUserLookUpTableAddress, lendingUserLookUpTableInstructionsToSend, creatingNewLookUpTable]
-  }
-
-  export function determineMissingLUTAddresses(lookUpTableAccount: AddressLookupTableAccount, lendingUserAddress: PublicKey, accountIndex: number): [PublicKey[], string[]]
-  {
-    if(!lendingUserTabAccountListHashMap.map)
-      return [[], []]
-    
-    var expectedLookUpTableAddresses = []
-    var missingLookUpTableAddresses = []
-    var missingAddressDescriptions = []
-    
-    const lendingUserPDA = getLendingUserAccountPDA(lendingUserAddress, accountIndex)
-    const expectedLendingUserTabs = lendingUserRemainingTabAccountListHashMap.map.get(lendingUserAddress.toString() + accountIndex.toString())
-
-    if(!expectedLendingUserTabs) //This will be empty after the account lookuptable watcher goes off for the first time
-      return [[], []]
-
-    expectedLookUpTableAddresses.push(lendingUserPDA)
-    expectedLookUpTableAddresses.push(...expectedLendingUserTabs.map((tab: { pubkey: PublicKey }) => tab.pubkey))
-
-    for(var i=0; i<expectedLookUpTableAddresses.length; i++)
-    {
-      for(var j=0; j<lookUpTableAccount.state.addresses.length; j++)
-      {
-        if(expectedLookUpTableAddresses[i].toString() == lookUpTableAccount.state.addresses[j].toString())
-          break
-
-        //Expected Address wasn't found, end of saved LUT Addresses
-        if(j == lookUpTableAccount.state.addresses.length - 1)
-        {
-          missingLookUpTableAddresses.push(expectedLookUpTableAddresses[i])
-
-          function getAddressDescription(addressToCheck: PublicKey)
-          {
-            if(addressToCheck.toString() == lendingUserPDA.toString())
-              return "Lending User Address"
-            else
-            {
-              var tokenId = 0
-
-              for(var k=0; k<expectedLendingUserTabs.length; k++)
-                if(expectedLendingUserTabs[k].pubkey.toString() == addressToCheck.toString())
-                  tokenId = expectedLendingUserTabs[k].tokenId
-
-              const tokenInfo = tokenReserveFontEndInfoHashMap.get(tokenId)
-
-              return `${tokenInfo.name} Tab Address`
-            }  
-          }
-
-          missingAddressDescriptions.push(getAddressDescription(expectedLookUpTableAddresses[i]))
-        }
-      }
-    }
-
-    return [missingLookUpTableAddresses, missingAddressDescriptions]
-  }
-
-  export async function sendVersionedLendingProtocolTransaction(instructionsToSend: anchor.web3.TransactionInstruction[], lookUpTableAccounts: AddressLookupTableAccount[])
+  export async function sendVersionedLendingProtocolTransaction(instructionsToSend: anchor.web3.TransactionInstruction[])
   {
     try
     {
@@ -1510,7 +1281,7 @@
         payerKey: connectedWallet.publicKey,
         recentBlockhash: blockhash,
         instructions: instructionsToSend
-      }).compileToV0Message(lookUpTableAccounts)
+      }).compileToV0Message()
 
       const transaction = new VersionedTransaction(messageV0)
 
@@ -1526,8 +1297,7 @@
   }
 
   export async function userSignsLendingTransactions(
-  instructionsToSend: anchor.web3.TransactionInstruction[], 
-  lookUpTableAccounts: AddressLookupTableAccount[]
+  instructionsToSend: anchor.web3.TransactionInstruction[]
   ): Promise<VersionedTransaction[]>
   {
     try
@@ -1606,7 +1376,7 @@
               payerKey,
               recentBlockhash: blockhash,
               instructions: testInstructions
-            }).compileToV0Message(lookUpTableAccounts)
+            }).compileToV0Message()
 
             const testTx = new VersionedTransaction(testMessage)
             const testSize = testTx.serialize().length
@@ -1636,7 +1406,7 @@
               payerKey,
               recentBlockhash: blockhash,
               instructions: [placeholderUnitPriceIx, placeholderLimitIx, ...currentBatch]
-            }).compileToV0Message(lookUpTableAccounts)
+            }).compileToV0Message()
             
             if(new VersionedTransaction(singleTxMessage).serialize().length > MAX_UNSIGNED_SIZE)
               throw new Error(`Instruction at index ${i} is too large to fit in a single transaction on its own!`)
@@ -1656,7 +1426,7 @@
           payerKey,
           recentBlockhash: blockhash,
           instructions: [placeholderUnitPriceIx, placeholderLimitIx, ...batch]
-        }).compileToV0Message(lookUpTableAccounts)
+        }).compileToV0Message()
 
         const simTx = new VersionedTransaction(simMessage)
         const simulation = await connection.simulateTransaction(simTx, { sigVerify: false })*/
@@ -1705,7 +1475,7 @@
           payerKey,
           recentBlockhash: blockhash,
           instructions: batchWithCompute
-        }).compileToV0Message(lookUpTableAccounts)
+        }).compileToV0Message()
 
         return new VersionedTransaction(finalMessage)
       }
@@ -1791,7 +1561,6 @@
     var uniqueTokenIds = new Set<number>()
     var lendingTabSubMarketAndMonthlyStatementRemainingAccounts = []
     var createMonthlyStatementInstructions: anchor.web3.TransactionInstruction[] = []
-    var subMarketOwnerHashMap = new Map<string, number>()
 
     for(var i=0; i<userRemainingTabAccounts.length; i++)
     {
@@ -1812,13 +1581,6 @@
         isWritable: true
       }
       lendingTabSubMarketAndMonthlyStatementRemainingAccounts.push(subMarketRemainingAccount)
-
-      //Update SubMarketOwner Hash Map
-      const previousEntry = subMarketOwnerHashMap.get(userRemainingTabAccounts[i].subMarketOwnerAddress)
-      if(previousEntry)
-        subMarketOwnerHashMap.set(userRemainingTabAccounts[i].subMarketOwnerAddress, previousEntry + 1)
-      else
-        subMarketOwnerHashMap.set(userRemainingTabAccounts[i].subMarketOwnerAddress, 1)
       
       //Push Remaining Monthly Statement Account
       const monthlyStatement = lendingUserMonthlyStatementsHashMap.map.get(anchorPrograms.currentStatementMonthNumber.toString() +
@@ -1853,21 +1615,6 @@
         userRemainingTabAccounts[i].subMarketIndex,
         userAddress,
         userAccountIndex)
-
-        //Going to try not adding the monthly statement accounts to the lookuptables since there will always be more monthly statements
-        //This would need to be reconsidered for the liquidate function, can't used connectedWallet, has to be Liquidati
-        /*if(!doesKeyExistInLookUpTable(connectedWallet.lendingUserLookUpTableAccount, monthlyStatementPDA))
-        {
-          const extendLookUpTableInstruction = AddressLookupTableProgram.extendLookupTable(
-          {
-            authority: connectedWallet.publicKey,
-            payer: connectedWallet.publicKey,
-            lookupTable: connectedWallet.lendingUserLookUpTableAddress,
-            addresses: [monthlyStatementPDA]
-          })
-
-          createMonthlyStatementInstructions.push(extendLookUpTableInstruction)
-        }*/
       }
       else
         monthlyStatementPDA = monthlyStatement.pda
@@ -1882,9 +1629,8 @@
     }
 
     uniqueTokenIds = new Set([...uniqueTokenIds].sort((a, b) => a - b))
-    const subMarketOwnerArray = Array.from(subMarketOwnerHashMap, ([subMarketOwnerAddress, count]) => ({ subMarketOwnerAddress, count }))
-    
-    return [uniqueTokenIds, createMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts, subMarketOwnerArray]
+
+    return [uniqueTokenIds, createMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts]
   }
 
   export function getTokenReserveRemainingAccounts(tokenIds: number[])

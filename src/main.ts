@@ -79,7 +79,7 @@ initWallet(walletOptions)
 
 const selectedChatContractIndex = parseInt(localStorage.getItem("ContractSelectChat") || "0")
 const selectedAlertContractIndex = parseInt(localStorage.getItem("ContractSelectAlert") || "0")
-const selectedLendingContractIndex = parseInt(localStorage.getItem("ContractSelectLending") || "0")
+const selectedLendingContractIndex = parseInt(localStorage.getItem("ContractSelectLending") || "1")
 const selectedM4AContractIndex = parseInt(localStorage.getItem("ContractSelectM4A") || "0")
 
 initChatWorkspace(selectedChatContractIndex)

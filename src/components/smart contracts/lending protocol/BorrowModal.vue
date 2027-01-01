@@ -87,7 +87,7 @@
         Close Temp Price Account
       </ion-button>
     </div>
-    <div v-else-if="anchorPrograms.isLendingProtocolReady && connectedWallet.lendingUserLUTAccountReady" class="flexCenterColumn">
+    <div v-else-if="anchorPrograms.isLendingProtocolReady" class="flexCenterColumn">
       <ion-button
         id="borrowModalButton"
         color="dark"
@@ -97,9 +97,6 @@
       >
         Borrow
       </ion-button>
-      <div v-if="connectedWallet.missingLUTAddresses.length >= 1" class="nLargeMarginLeft tinyMarginTop nSmallMarginBottom">
-        <AddMissingUserLUTAddresses/>
-      </div>
     </div>
     <ion-text v-else>Loading</ion-text>
   </div>
@@ -113,11 +110,10 @@
   import { anchorPrograms, SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
-  import { PublicKey, AddressLookupTableProgram } from "@solana/web3.js"
+  import { PublicKey } from "@solana/web3.js"
   import { copyAddress,
     copyTokenMintAddressText,
     confirmLendingTransaction,
-    doesKeyExistInLookUpTable,
     parseProgramErrorCode,
     toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
   import { userSignsLendingTransactions,
@@ -126,7 +122,6 @@
     getTokenReserveRemainingAccounts,
     getTempRemainingPriceAccount,
     closeTempOraclePriceData,
-    getLendingUserTabAccountPDA,
     TEMP_PRICE_ACCOUNT_ALIVE_MSG } from '/src/assets/contracts/Solana/LendingProtocol.vue'
   import { subMarketsHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
   import { tokenReservesHashMap,
@@ -134,16 +129,13 @@
     tokenReserveBalancesHashMap,
     tokenIdHashMap,
     priceObjectMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
-  import { subMarketLookUpTableByOwnerHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
   import { lendingUserTabAccountListHashMap,
-    lendingUserTabAccountsHashMap,
     lendingUserRemainingTabAccountListHashMap } from '/src/assets/globalStates/lending/LendingUsers.vue'
   import { tokenDecimalHashMap } from '/src/assets/constants/Addresses.ts'
   import * as anchor from "@coral-xyz/anchor"
   import HealthFactorSmall from '/src/components/smart contracts/lending protocol/HealthFactorSmall.vue'
   import { unixData } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { calculateNewBalance, calculateNewDebtBalance } from './InterestCalcHelpers.ts'
-  import AddMissingUserLUTAddresses from '/src/components/smart contracts/lending protocol/AddMissingUserLUTAddresses.vue'
   import CurrentMonthlyStatement from './CurrentMonthlyStatement.vue'
   import * as bs58 from 'bs58'
 
@@ -430,53 +422,18 @@
     }
   }
 
-  function extendUserLUTForNewBorrowToken()
-  {
-    const lendingUserTabAccount = lendingUserTabAccountsHashMap.map.get(selectedTokenId.toString() +
-    adminAccounts.lendingCEOAddressString +
-    subMarketSelect.value.toString() +
-    connectedWallet.addressString +
-    accountSelect.value.toString())
-
-    //Add Lending User Tab Account to Lending User Look Up Table if it doesn't exist
-    if(!lendingUserTabAccount)
-    {
-      //Determine PDA for new LendingUserTabAccount that will be created
-      const lendingUserTabAccountPDA = getLendingUserTabAccountPDA(selectedTokenId,
-      adminAccounts.lendingCEOAddressKey,
-      subMarketSelect.value,
-      connectedWallet.publicKey,
-      accountSelect.value)
-
-      if(!doesKeyExistInLookUpTable(connectedWallet.lendingUserLookUpTableAccount, lendingUserTabAccountPDA))
-      {
-        const extendLookUpTableInstruction = AddressLookupTableProgram.extendLookupTable(
-          {
-            authority: connectedWallet.publicKey,
-            payer: connectedWallet.publicKey,
-            lookupTable: connectedWallet.lendingUserLookUpTableAddress,
-            addresses: [lendingUserTabAccountPDA]
-          })
-
-        return extendLookUpTableInstruction
-      }
-    }
-  }
-
   async function borrowTokens()
   {
     const remainingTabAccounts = lendingUserRemainingTabAccountListHashMap.map.get(connectedWallet.addressString + accountSelect.value.toString())
     var instructionsToSend = []
-    var lookUpTableAccounts = []
     var refreshingUserRemainingAccounts = []
 
     try
     { 
-      const [uniqueTokenIds, createMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts, subMarketOwnerArray] =
+      const [uniqueTokenIds, createMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts] =
       await getNeccessaryRefreshInstructionData(remainingTabAccounts, connectedWallet.publicKey, accountSelect.value)
 
-      //If user is borrowing from a token they have never interacted with before, add it to the array for price checks and extend their look up table with the new tab account
-      const isNewBorrowToken = !uniqueTokenIds.has(selectedTokenId)
+      //If user is borrowing from a token they have never interacted with before, add it to the array for price checks
       uniqueTokenIds.add(selectedTokenId)
 
       const uniqueTokenReserveRemainingAccounts = getTokenReserveRemainingAccounts(uniqueTokenIds)
@@ -509,30 +466,11 @@
       .remainingAccounts([tempPriceRemainingAccount, adminAccounts.priceOracleRemainingAccount])
       .instruction()
 
-      if(isNewBorrowToken)
-        instructionsToSend.push(extendUserLUTForNewBorrowToken())
       instructionsToSend.push(...createMonthlyStatementInstructions)
       instructionsToSend.push(refreshUserHealthAndTokenReservesInstruction)
       instructionsToSend.push(borrowInstruction)
 
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      //Get SubMarket Look Up Table
-      //Only worth if there are 2 or more submarkets of the same owner.
-      for(var i=0; i<subMarketOwnerArray.length; i++)
-      {
-        if(subMarketOwnerArray[i].count >= 2)
-        {
-          const subMarketLookTableAccount = subMarketLookUpTableByOwnerHashMap.map.get(subMarketOwnerArray[i].subMarketOwnerAddress)
-          lookUpTableAccounts.push(subMarketLookTableAccount)
-        }
-      }
-
-      //Get Lending User Look Up Table Account
-      lookUpTableAccounts.push(connectedWallet.lendingUserLookUpTableAccount)
-
-      const signedTransactions = await userSignsLendingTransactions(instructionsToSend, lookUpTableAccounts)
+      const signedTransactions = await userSignsLendingTransactions(instructionsToSend)
 
       for(var i=0; i<signedTransactions.length; i++)
       {

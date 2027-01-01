@@ -502,26 +502,6 @@
     return errorMessage
   }
 
-  export function doesKeyExistInLookUpTable(lookUpTableAccount: any, key: PublicKey | string)
-  {
-    var searchKey = typeof key === "string" ? key : key.toString()
-    let addressesAlreadyExists = false
-
-    if(!lookUpTableAccount)
-      return addressesAlreadyExists
-
-    for(var i=0; i<lookUpTableAccount.state.addresses.length; i++)
-    {
-      if(lookUpTableAccount.state.addresses[i].toString() == searchKey)
-      {
-        addressesAlreadyExists = true
-        break
-      }
-    }
-
-    return addressesAlreadyExists
-  }
-
   export async function deriveATA(walletPublicKey: PublicKey, tokenMintAddress: PublicKey, tokenProgram: PublicKey,  pdaAccount: boolean = false)
   {
     return await Token.getAssociatedTokenAddress

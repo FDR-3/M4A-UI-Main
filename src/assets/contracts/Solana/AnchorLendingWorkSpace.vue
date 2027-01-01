@@ -4,7 +4,7 @@
   import { Connection, clusterApiUrl } from "@solana/web3.js"
   import { AnchorProvider, Program } from "@coral-xyz/anchor"
   import idl1 from "/src/assets/contracts/Solana/LendingProtocol.json"
-  //import idl2 from "/src/assets/contracts/Solana/LendingProtocol2.json"
+  import idl2 from "/src/assets/contracts/Solana/LendingProtocol2.json"
   import { LendingProtocol } from "./lending.ts"//including the type doesn't seem to help with auto complete/IDE suggestions when programing in the front end, not sure how to fix that
   import { DEV_MODE } from '/src/assets/globalStates/EnvironmentSettings.ts'
   import { isProduction } from '/src/assets/helperFunctions/browserHelper.ts'
@@ -24,22 +24,11 @@
     if(customRPCEndPoint != "")
       rpcUrl.value = customRPCEndPoint
     else
-    {
       rpcUrl.value = "https://m4a.io/MainNetProxy"
-      /*if(isProduction())
-        rpcUrl.value = "https://m4a.io/MainNetProxy"
-      else
-        rpcUrl.value = "https://m4a.io/MainNetProxy"*/
-    }
   }
   else
-  {
     rpcUrl.value = DEV_MODE ? "https://api.testnet.solana.com" : "https://m4a.io/MainNetProxy"
-    /*if(isProduction())
-      rpcUrl.value = "https://m4a.io/MainNetProxy"
-    else
-      rpcUrl.value = "https://api.testnet.solana.com"*/
-  }
+
 
   const connection = shallowRef(new Connection(rpcUrl.value, preflightCommitment))
   export const updateRpcEndpoint = (newUrl: string) =>
@@ -66,8 +55,8 @@
 
     if(contractVersion == 0)
       idlToUse = idl1
-    //if(contractVersion == 1)
-      //idlToUse = idl2
+    if(contractVersion == 1)
+      idlToUse = idl2
 
     var lendingProgram = computed(() => new Program(idlToUse, provider.value) as Program<LendingProtocol>) 
 

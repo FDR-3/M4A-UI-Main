@@ -81,16 +81,7 @@
     confirmLendingTransaction,
     confirmAlertTransaction,
     toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
-  import { Transaction, AddressLookupTableProgram } from '@solana/web3.js'
-  import { getLendingProtocolPDA, 
-    getLendingProtocolCEOAccountPDA,
-    getSolvencyTreasurerPDA,
-    getLiquidationTreasurerPDA,
-    getOraclePriceValidatorPDA,
-    getLendingStatsPDA,
-    getUserLendingStatsPDA,
-    getTokenReserveStatsPDA,
-    getSubMarketStatsPDA } from '/src/assets/contracts/Solana/LendingProtocol.vue'
+  import { Transaction } from '@solana/web3.js'
 
   const toast = inject('toast')
   const colorName = inject('colorName') as string
@@ -139,45 +130,7 @@
     {
       const transaction = new Transaction()
       
-      const slot = await anchorPrograms.lending.lendingProgram.provider.connection.getSlot()
-      const [createLookUpTableInstruction, lookUpTableAddress] = 
-      AddressLookupTableProgram.createLookupTable({
-        authority: connectedWallet.publicKey,
-        payer: connectedWallet.publicKey,
-        recentSlot: slot
-      })
-      transaction.add(createLookUpTableInstruction)
-
-      const lendingProtocolPDA = getLendingProtocolPDA()
-      const lendingProtocolCEOAccountPDA = getLendingProtocolCEOAccountPDA()
-      const solvencyTreasurerPDA = getSolvencyTreasurerPDA()
-      const liquidationTreasurerPDA = getLiquidationTreasurerPDA()
-      const oraclePriceValidatorPDA = getOraclePriceValidatorPDA()
-      const lendingStatsPDA = getLendingStatsPDA()
-      const userLendingStatsPDA = getUserLendingStatsPDA()
-      const tokenReserveStatsPDA = getTokenReserveStatsPDA()
-      const subMarketStatsPDA = getSubMarketStatsPDA()
-
-      const extendLookUpTableInstruction = AddressLookupTableProgram.extendLookupTable(
-      {
-        authority: connectedWallet.publicKey,
-        payer: connectedWallet.publicKey,
-        lookupTable: lookUpTableAddress,
-        addresses: [lendingProtocolPDA,
-        lendingProtocolCEOAccountPDA,
-        solvencyTreasurerPDA,
-        liquidationTreasurerPDA,
-        oraclePriceValidatorPDA,
-        adminAccounts.priceOracleRemainingAccount.pubkey,
-        lendingStatsPDA,
-        userLendingStatsPDA,
-        tokenReserveStatsPDA,
-        subMarketStatsPDA]
-      })
-      transaction.add(extendLookUpTableInstruction)
-    
       const initializeLendingProtocolInstruction = await anchorPrograms.lending.lendingProgram.methods.initializeLendingProtocol(monthSelect.value, Number(statementYearInput.value))
-      .accounts({ lookUpTableAddress: lookUpTableAddress })
       .instruction()
       transaction.add(initializeLendingProtocolInstruction)
 

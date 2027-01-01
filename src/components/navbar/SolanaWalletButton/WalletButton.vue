@@ -90,10 +90,7 @@
   import WalletConnectButton from '/src/components/navbar/SolanaWalletButton/WalletConnectButton.vue'
   import WalletIcon from './WalletIcon.vue'
   import WalletModalProvider from '/src/components/navbar/SolanaWalletButton/WalletModalProvider.vue'
-  import { getAddressLookUpTableProgramAccountWrapper,
-    getPriceAccountPDA,
-    isTempPriceAccountAlive,
-    determineMissingLUTAddresses } from '/src/assets/contracts/Solana/LendingProtocol.vue'
+  import { getPriceAccountPDA, isTempPriceAccountAlive } from '/src/assets/contracts/Solana/LendingProtocol.vue'
   import { lendingUserHashMap, lendingUserRemainingTabAccountListHashMap } from '/src/assets/globalStates/lending/LendingUsers.vue'
   import { isSubmitterAccountInitialized, getProcessorAccount } from '/src/assets/contracts/Solana/M4AProtocol.vue'
   import { getChatAccount } from '/src/assets/contracts/Solana/ChatProtocol.vue'
@@ -117,7 +114,6 @@
   const popoverOpen = ref()
   const event = ref()
 
-  var lendingUserLookUpTableWatcherId: any
   var lendingUserTempPriceAccountWatcherId: any
 
   onMounted(async() =>
@@ -135,10 +131,6 @@
       connectedWallet.addressString = SYSTEM_PROGRAM_ADDRESS_STRING
       connectedWallet.isConnected = false
       connectedWallet.selectedLendingUserAccountIndex = 0
-      connectedWallet.lendingUserLookUpTableAddress = undefined
-      connectedWallet.lendingUserLookUpTableAccount = undefined
-      connectedWallet.missingLUTAddresses = []
-      connectedWallet.missingLUTAddressDescriptions = []
       connectedWallet.isTempPriceAccountAlive = false
     }
     else
@@ -153,28 +145,11 @@
         const lendingUserAccount = lendingUserHashMap.map.get(connectedWallet.addressString + connectedWallet.selectedLendingUserAccountIndex.toString())
         if(lendingUserAccount)
         {
-          connectedWallet.lendingUserLookUpTableAddress = lendingUserAccount.lookUpTableAddress
-          connectedWallet.lendingUserLookUpTableAccount = await getAddressLookUpTableProgramAccountWrapper(connectedWallet.lendingUserLookUpTableAddress);
-          [connectedWallet.missingLUTAddresses, connectedWallet.missingLUTAddressDescriptions] = determineMissingLUTAddresses(connectedWallet.lendingUserLookUpTableAccount,
-            connectedWallet.publicKey,
-            connectedWallet.selectedLendingUserAccountIndex)
           connectedWallet.hasGoodEnding = true
-          await listenForLendingUserLookUpTableChanges()
+          connectedWallet.hasLendingAccount = true
         }
         else
-        {
-          connectedWallet.lendingUserLookUpTableAddress = undefined
-          connectedWallet.lendingUserLookUpTableAccount = undefined
-          connectedWallet.missingLUTAddresses = []
-          connectedWallet.missingLUTAddressDescriptions = []
-        }
-      }
-      else
-      {
-        connectedWallet.lendingUserLookUpTableAddress = undefined
-        connectedWallet.lendingUserLookUpTableAccount = undefined
-        connectedWallet.missingLUTAddresses = []
-        connectedWallet.missingLUTAddressDescriptions = []
+          connectedWallet.hasLendingAccount = false
       }
 
       connectedWallet.isTempPriceAccountAlive = await isTempPriceAccountAlive(connectedWallet.publicKey)
@@ -189,7 +164,7 @@
           chatAccount.postVoteCastedCount.gt(new anchor.BN(0)) ||
           chatAccount.pollVoteCount.gt(new anchor.BN(0)) ||
           chatAccount.hasGoodEnding ||
-          connectedWallet.lendingUserLookUpTableAccount ||
+          connectedWallet.hasLendingAccount ||
           //These can be initialized before the user has a chat account (plus M4AProtocol is a different program), so need extra checks
           (anchorPrograms.m4aProtocolInitiatorAddress == connectedWallet.addressString) ||
           (anchorPrograms.chatProtocolInitiatorAddress == connectedWallet.addressString) ||
@@ -202,7 +177,7 @@
         connectedWallet.isChatAccountReady = false
         connectedWallet.hasHadCustomName = false
         connectedWallet.hasGoodEnding = 
-          connectedWallet.lendingUserLookUpTableAccount ||
+          connectedWallet.hasLendingAccount ||
           //These can be initialized before the user has a chat account (plus M4AProtocol is a different program), so need extra checks
           (anchorPrograms.m4aProtocolInitiatorAddress == connectedWallet.addressString) ||
           (anchorPrograms.chatProtocolInitiatorAddress == connectedWallet.addressString) ||
@@ -231,17 +206,10 @@
         connectedWallet.submitterAddressOfClaimBeingProcessed = SYSTEM_PROGRAM_ADDRESS_STRING
       }
     }
-
-    connectedWallet.lendingUserLUTAccountReady = true
   })
 
   onUnmounted(() =>
   {
-    if(lendingUserLookUpTableWatcherId != undefined)
-    {
-      anchorPrograms.lending.lendingProgram.provider.connection.removeAccountChangeListener(lendingUserLookUpTableWatcherId)
-      lendingUserLookUpTableWatcherId = undefined
-    }
     if(lendingUserTempPriceAccountWatcherId != undefined)
     {
       anchorPrograms.lending.lendingProgram.provider.connection.removeAccountChangeListener(lendingUserTempPriceAccountWatcherId)
@@ -271,10 +239,6 @@
       connectedWallet.addressString = SYSTEM_PROGRAM_ADDRESS_STRING
       connectedWallet.isConnected = false,
       connectedWallet.selectedLendingUserAccountIndex = 0
-      connectedWallet.lendingUserLookUpTableAddress = undefined
-      connectedWallet.lendingUserLookUpTableAccount = undefined
-      connectedWallet.missingLUTAddresses = []
-      connectedWallet.missingLUTAddressDescriptions = []
       connectedWallet.isTempPriceAccountAlive = false
     }
     else
@@ -296,7 +260,7 @@
           chatAccount.postVoteCastedCount.gt(new anchor.BN(0)) ||
           chatAccount.pollVoteCount.gt(new anchor.BN(0)) ||
           chatAccount.hasGoodEnding ||
-          connectedWallet.lendingUserLookUpTableAccount ||
+          connectedWallet.hasLendingAccount ||
           //These can be initialized before the user has a chat account (plus M4AProtocol is a different program), so need extra checks
           (anchorPrograms.m4aProtocolInitiatorAddress == connectedWallet.addressString) ||
           (anchorPrograms.chatProtocolInitiatorAddress == connectedWallet.addressString) ||
@@ -309,7 +273,7 @@
         connectedWallet.isChatAccountReady = false
         connectedWallet.hasHadCustomName = false
         connectedWallet.hasGoodEnding =
-          connectedWallet.lendingUserLookUpTableAccount ||
+          connectedWallet.hasLendingAccount ||
           //These can be initialized before the user has a chat account (plus M4AProtocol is a different program), so need extra checks
           (anchorPrograms.m4aProtocolInitiatorAddress == connectedWallet.addressString) ||
           (anchorPrograms.chatProtocolInitiatorAddress == connectedWallet.addressString) ||
@@ -338,8 +302,6 @@
         connectedWallet.submitterAddressOfClaimBeingProcessed = SYSTEM_PROGRAM_ADDRESS_STRING
       }
     }
-
-    connectedWallet.lendingUserLUTAccountReady = true
   })
 
   watch(submitterHashMap, () =>
@@ -394,7 +356,7 @@
         chatAccount.postVoteCastedCount.gt(new anchor.BN(0)) ||
         chatAccount.pollVoteCount.gt(new anchor.BN(0)) ||
         chatAccount.hasGoodEnding ||
-        connectedWallet.lendingUserLookUpTableAccount ||
+        connectedWallet.hasLendingAccount ||
         //These can be initialized before the user has a chat account (plus M4AProtocol is a different program), so need extra checks
         (anchorPrograms.m4aProtocolInitiatorAddress == connectedWallet.addressString) ||
         (anchorPrograms.chatProtocolInitiatorAddress == connectedWallet.addressString) ||
@@ -407,7 +369,7 @@
       connectedWallet.isChatAccountReady = false
       connectedWallet.hasHadCustomName = false
       connectedWallet.hasGoodEnding =
-        connectedWallet.lendingUserLookUpTableAccount ||
+        connectedWallet.hasLendingAccount ||
         //These can be initialized before the user has a chat account (plus M4AProtocol is a different program), so need extra checks
         (anchorPrograms.m4aProtocolInitiatorAddress == connectedWallet.addressString) ||
         (anchorPrograms.chatProtocolInitiatorAddress == connectedWallet.addressString) ||
@@ -471,32 +433,14 @@
 
   watch([lendingUserHashMap, lendingUserRemainingTabAccountListHashMap], async() =>
   {
-    if(connectedWallet.lendingUserLookUpTableAddress == undefined || connectedWallet.lendingUserLookUpTableAccount == undefined)
+    const lendingUserAccount = lendingUserHashMap.map.get(connectedWallet.addressString + connectedWallet.selectedLendingUserAccountIndex.toString())
+    if(lendingUserAccount)
     {
-      const lendingUserAccount = lendingUserHashMap.map.get(connectedWallet.addressString + connectedWallet.selectedLendingUserAccountIndex.toString())
-      if(lendingUserAccount)
-      {
-        connectedWallet.lendingUserLookUpTableAddress = lendingUserAccount.lookUpTableAddress
-        connectedWallet.lendingUserLookUpTableAccount = await getAddressLookUpTableProgramAccountWrapper(connectedWallet.lendingUserLookUpTableAddress);
-        [connectedWallet.missingLUTAddresses, connectedWallet.missingLUTAddressDescriptions] = determineMissingLUTAddresses(connectedWallet.lendingUserLookUpTableAccount,
-          connectedWallet.publicKey,
-          connectedWallet.selectedLendingUserAccountIndex)
-        connectedWallet.hasGoodEnding = true
-        if(lendingUserLookUpTableWatcherId == undefined)
-          await listenForLendingUserLookUpTableChanges()
-      }
-      else
-      {
-        connectedWallet.lendingUserLookUpTableAddress = undefined
-        connectedWallet.lendingUserLookUpTableAccount = undefined
-        connectedWallet.missingLUTAddresses = []
-        connectedWallet.missingLUTAddressDescriptions = []
-      }
+      connectedWallet.hasGoodEnding = true
+      connectedWallet.hasLendingAccount = true
     }
     else
-      [connectedWallet.missingLUTAddresses, connectedWallet.missingLUTAddressDescriptions] = determineMissingLUTAddresses(connectedWallet.lendingUserLookUpTableAccount,
-        connectedWallet.publicKey,
-        connectedWallet.selectedLendingUserAccountIndex)
+      connectedWallet.hasLendingAccount = false
   })
 
   //Json string of wallet to detect object property changes
@@ -518,74 +462,18 @@
     if(newWallet.addressString == oldWallet.addressString && newWallet.selectedLendingUserAccountIndex == oldWallet.selectedLendingUserAccountIndex)
       return
 
-    connectedWallet.lendingUserLUTAccountReady = false
-    if(lendingUserLookUpTableWatcherId != undefined)
-    {
-      anchorPrograms.lending.lendingProgram.provider.connection.removeAccountChangeListener(lendingUserLookUpTableWatcherId)
-      lendingUserLookUpTableWatcherId = undefined
-    }
-
     if(!lendingUserHashMap.map)
       return
 
     const lendingUserAccount = lendingUserHashMap.map.get(connectedWallet.addressString + connectedWallet.selectedLendingUserAccountIndex.toString())
     if(lendingUserAccount)
     {
-      connectedWallet.lendingUserLookUpTableAddress = lendingUserAccount.lookUpTableAddress
-      connectedWallet.lendingUserLookUpTableAccount = await getAddressLookUpTableProgramAccountWrapper(connectedWallet.lendingUserLookUpTableAddress);
-      [connectedWallet.missingLUTAddresses, connectedWallet.missingLUTAddressDescriptions] = determineMissingLUTAddresses(connectedWallet.lendingUserLookUpTableAccount,
-        connectedWallet.publicKey,
-        connectedWallet.selectedLendingUserAccountIndex)
       connectedWallet.hasGoodEnding = true
-      await listenForLendingUserLookUpTableChanges()
+      connectedWallet.hasLendingAccount = true
     }
     else
-    {
-      connectedWallet.lendingUserLookUpTableAddress = undefined
-      connectedWallet.lendingUserLookUpTableAccount = undefined
-      connectedWallet.missingLUTAddresses = []
-      connectedWallet.missingLUTAddressDescriptions = []
-    }
-
-    connectedWallet.lendingUserLUTAccountReady = true
+      connectedWallet.hasLendingAccount = false
   })
-
-  async function listenForLendingUserLookUpTableChanges()
-  {
-    for(var i=1; i<=MAX_RETRY_FETCH; i++)
-    {
-      try
-      {
-        //Subscribe to account changes
-        lendingUserLookUpTableWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(connectedWallet.lendingUserLookUpTableAddress, (accountInfo: AccountInfo<Buffer>) => 
-        {
-          //Handle account change..
-          const lookupTableState = anchor.web3.AddressLookupTableAccount.deserialize(accountInfo.data);
-          const lookupTableAccountInstance = new anchor.web3.AddressLookupTableAccount({
-            key: connectedWallet.lendingUserLookUpTableAddress,
-            state: lookupTableState
-          })
-
-          connectedWallet.lendingUserLookUpTableAccount = lookupTableAccountInstance;
-          [connectedWallet.missingLUTAddresses, connectedWallet.missingLUTAddressDescriptions] = determineMissingLUTAddresses(connectedWallet.lendingUserLookUpTableAccount,
-            connectedWallet.publicKey,
-            connectedWallet.selectedLendingUserAccountIndex)
-        })
-
-        break
-      }
-      catch(error: any)
-      {
-        if(!error.message.includes(ERROR_429))
-          console.error(error)
-        else
-        {
-          console.log(RETRY_MESSAGE + RETRY_TIME_OUT*i*2/1000)
-          await sleep(RETRY_TIME_OUT*i*2)
-        }
-      }
-    }
-  }
 
   async function listenForLendingUserTempPriceAccountChanges()
   {

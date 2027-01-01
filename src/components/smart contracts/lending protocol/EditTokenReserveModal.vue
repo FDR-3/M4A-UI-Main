@@ -202,7 +202,6 @@
     try
     {
       var instructionsToSend = []
-      var lookUpTableAccounts = []
       const decimalAmount = tokenDecimalHashMap.get(selectedTokenId)
 
       const updateTokenReserveInstruction = await anchorPrograms.lending.lendingProgram.methods.updateTokenReserve
@@ -216,10 +215,7 @@
       .instruction()
       instructionsToSend.push(updateTokenReserveInstruction)
 
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend, lookUpTableAccounts)
+      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend)
       await confirmLendingTransaction(tx, toast, "update_token_reserve")
       editingTokenReserve.value = false
     }

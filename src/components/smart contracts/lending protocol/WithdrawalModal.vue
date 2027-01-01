@@ -86,7 +86,7 @@
         Close Temp Price Account
       </ion-button>
     </div>
-    <div v-else-if="anchorPrograms.isLendingProtocolReady && connectedWallet.lendingUserLUTAccountReady">
+    <div v-else-if="anchorPrograms.isLendingProtocolReady">
       <ion-button
         id="withdrawModalButton"
         color="dark"
@@ -96,9 +96,6 @@
       >
         Withdraw
       </ion-button>
-      <div v-if="connectedWallet.missingLUTAddresses.length >= 1" class="nLargeMarginLeft tinyMarginTop nSmallMarginBottom">
-        <AddMissingUserLUTAddresses/>
-      </div>
     </div>
     <ion-text v-else>Loading</ion-text>
   </div>
@@ -131,7 +128,6 @@
     tokenReserveBalancesHashMap,
     tokenIdHashMap,
     priceObjectMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
-  import { subMarketLookUpTableByOwnerHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
   import { subMarketsHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
   import { lendingUserTabAccountsHashMap,
     lendingUserTabAccountListHashMap,
@@ -142,7 +138,6 @@
   import HealthFactorSmall from '/src/components/smart contracts/lending protocol/HealthFactorSmall.vue'
   import { unixData } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { calculateNewBalance, calculateNewDebtBalance, getCompoundingFactor } from './InterestCalcHelpers.ts'
-  import AddMissingUserLUTAddresses from '/src/components/smart contracts/lending protocol/AddMissingUserLUTAddresses.vue'
   import CurrentMonthlyStatement from './CurrentMonthlyStatement.vue'
   import * as bs58 from 'bs58'
 
@@ -604,30 +599,12 @@
     {
       const remainingTabAccounts = lendingUserRemainingTabAccountListHashMap.map.get(connectedWallet.addressString + accountSelect.value.toString())
       var instructionsToSend = []
-      var lookUpTableAccounts = []
       var refreshingUserRemainingAccounts = []
-      
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      //Get Lending User Look Up Table Account
-      lookUpTableAccounts.push(connectedWallet.lendingUserLookUpTableAccount)
       
       if(totalDebtValue.value != 0)
       {
-        const [uniqueTokenIds, createMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts, subMarketOwnerArray] =
+        const [uniqueTokenIds, createMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts] =
         await getNeccessaryRefreshInstructionData(remainingTabAccounts, connectedWallet.publicKey, accountSelect.value)
-
-        //Get SubMarket Look Up Table
-        //Only worth if there are 2 or more submarkets of the same owner.
-        for(var i=0; i<subMarketOwnerArray.length; i++)
-        {
-          if(subMarketOwnerArray[i].count >= 2)
-          {
-            const subMarketLookTableAccount = subMarketLookUpTableByOwnerHashMap.map.get(subMarketOwnerArray[i].subMarketOwnerAddress)
-            lookUpTableAccounts.push(subMarketLookTableAccount)
-          }
-        }
 
         const uniqueTokenReserveRemainingAccounts = getTokenReserveRemainingAccounts(uniqueTokenIds)
         const tempPriceRemainingAccount = getTempRemainingPriceAccount()
@@ -662,7 +639,7 @@
         instructionsToSend.push(refreshUserHealthAndTokenReservesInstruction)
         instructionsToSend.push(withdrawInstruction)
 
-        const signedTransactions = await userSignsLendingTransactions(instructionsToSend, lookUpTableAccounts)
+        const signedTransactions = await userSignsLendingTransactions(instructionsToSend)
 
         for(var i=0; i<signedTransactions.length; i++)
         {
@@ -699,7 +676,7 @@
 
         instructionsToSend.push(withdrawInstruction)
 
-        const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend, lookUpTableAccounts)
+        const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend)
         await confirmLendingTransaction(tx, toast, "withdraw_tokens")
       }
       

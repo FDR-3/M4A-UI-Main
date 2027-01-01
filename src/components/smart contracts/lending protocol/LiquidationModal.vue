@@ -205,7 +205,7 @@
       </ion-text>
 
       <ion-button
-        v-else-if="anchorPrograms.isLendingProtocolReady && connectedWallet.lendingUserLUTAccountReady"
+        v-else-if="anchorPrograms.isLendingProtocolReady"
         color="dark"
         @click="liquidateAccount()"
         class="tinySmallMarginTop nSmallMarginBottom"
@@ -230,14 +230,13 @@
     MAX_ACCOUNT_NAME_LENGTH } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
-  import { PublicKey, AddressLookupTableProgram } from "@solana/web3.js"
+  import { PublicKey } from "@solana/web3.js"
   import { confirmLendingTransaction,
     parseProgramErrorCode,
-    doesKeyExistInLookUpTable,
     toastPreTransactionError,
     deriveATA } from '/src/assets/contracts/WalletHelper.vue'
   import { tokenReservesHashMap, tokenReserveFontEndInfoHashMap, tokenIdHashMap, priceObjectMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
-  import { subMarketsHashMap, subMarketLookUpTableByOwnerHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
+  import { subMarketsHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
   import { lendingUserHashMap,
     lendingUserAccountsHashMap,
     lendingUserTabAccountsHashMap,
@@ -250,7 +249,6 @@
     getLendingUserAccountPDA,
     getLendingUserTabAccountPDA,
     getLendingUserMonthlyStatementAccountPDA,
-    getAddressLookUpTableProgramAccountWrapper,
     userSignsLendingTransactions,
     bundleProtocolPriceTransactions,
     getNeccessaryRefreshInstructionData,
@@ -1132,155 +1130,6 @@
     return liquidationInstructionRemainingAccounts
   }
 
-  async function createLiquidatorLookUpTableInstructions()
-  {
-    var liquidatorLookUpTableInstructionsToSend = []
-    var liquidatorLookUpTableAddress
-    var creatingNewLookUpTable = false
-    var addressesToExtend = []
-
-    const lendingUserAccount = lendingUserHashMap.map.get(connectedWallet.addressString + accountSelect.value.toString())
-
-    if(!lendingUserAccount)
-    {
-      const slot = await anchorPrograms.lending.lendingProgram.provider.connection.getSlot(); //Need a semi colon before a tuple reassignment.
-
-      const [createLookUpTableInstruction, newLiquidatorLookUpTableAddress] = 
-      AddressLookupTableProgram.createLookupTable({
-        authority: connectedWallet.publicKey,
-        payer: connectedWallet.publicKey,
-        recentSlot: slot
-      })
-      liquidatorLookUpTableInstructionsToSend.push(createLookUpTableInstruction)
-      liquidatorLookUpTableAddress = newLiquidatorLookUpTableAddress
-      creatingNewLookUpTable = true
-      
-      //Determine PDA for new Lending User Account that will be created
-      const lendingUserAccountPDA = getLendingUserAccountPDA(connectedWallet.publicKey, accountSelect.value)
-
-      if(!doesKeyExistInLookUpTable(connectedWallet.lendingUserLookUpTableAccount, lendingUserAccountPDA))
-        addressesToExtend.push(lendingUserAccountPDA)
-    }
-    else
-      liquidatorLookUpTableAddress = lendingUserAccount.lookUpTableAddress
-
-    //Check if Liquidator Repayment Tab Account has been initialized
-    const liquidatorRepaymentTabAccount = lendingUserTabAccountsHashMap.map.get(borrowPositionToRepaySelect.value.repaymentTokenId.toString() +
-    borrowPositionToRepaySelect.value.repaymentSubMarketOwnerAddress.toString() +
-    borrowPositionToRepaySelect.value.repaymentSubMarketIndex.toString() +
-    connectedWallet.addressString +
-    accountSelect.value.toString())
-
-    //Add Lending User Tab Account to Lending User Look Up Table if it doesn't exist
-    if(!liquidatorRepaymentTabAccount)
-    {
-      //Determine PDA for new LendingUserTabAccount that will be created
-      const liquidatorRepaymentTabAccountPDA = getLendingUserTabAccountPDA(borrowPositionToRepaySelect.value.repaymentTokenId,
-      borrowPositionToRepaySelect.value.repaymentSubMarketOwnerAddress,
-      borrowPositionToRepaySelect.value.repaymentSubMarketIndex,
-      connectedWallet.publicKey,
-      accountSelect.value)
-
-      if(!doesKeyExistInLookUpTable(connectedWallet.lendingUserLookUpTableAccount, liquidatorRepaymentTabAccountPDA))
-        addressesToExtend.push(liquidatorRepaymentTabAccountPDA)
-    }
-
-    //Going to try not adding the monthly statement accounts to the lookuptables since there will always be more monthly statements
-    //Check if Liquidator Repayment Monthly Statement Account has been initialized
-    /*const liquidatorRepaymentMonthlyStatement = lendingUserMonthlyStatementsHashMap.map.get(anchorPrograms.currentStatementMonthNumber.toString() +
-    anchorPrograms.currentStatementYear.toString() +
-    borrowPositionToRepaySelect.value.repaymentTokenId.toString() +
-    borrowPositionToRepaySelect.value.repaymentSubMarketOwnerAddress.toString() +
-    borrowPositionToRepaySelect.value.repaymentSubMarketIndex.toString() +
-    connectedWallet.addressString +
-    accountSelect.value.toString())
-
-    
-    //Add Monthly Statement Account to Lending User Look Up Table if it doesn't exist
-    if(!liquidatorRepaymentMonthlyStatement)
-    {
-      //Determine PDA for new MonthlyStatementAccount that will be created
-      const liquidatorRepaymentMonthlyStatementPDA = getLendingUserMonthlyStatementAccountPDA(anchorPrograms.currentStatementMonthNumber,
-      anchorPrograms.currentStatementYear,
-      borrowPositionToRepaySelect.value.repaymentTokenId,
-      borrowPositionToRepaySelect.value.repaymentSubMarketOwnerAddress,
-      borrowPositionToRepaySelect.value.repaymentSubMarketIndex,
-      connectedWallet.publicKey,
-      accountSelect.value)
-
-      if(!doesKeyExistInLookUpTable(connectedWallet.lendingUserLookUpTableAccount, liquidatorRepaymentMonthlyStatementPDA))
-        addressesToExtend.push(liquidatorRepaymentMonthlyStatementPDA)
-    }*/
-
-    //Don't bother with the Liquidate accounts if they are idential to the Repayment ones
-    if(repaymentTokenMintAddress.toString() != liquidationTokenMintAddress.toString() ||
-    borrowPositionToRepaySelect.value.repaymentSubMarketOwnerAddress.toString() != depositPositionToLiquidateSelect.value.liquidationSubMarketOwnerAddress.toString() ||
-    borrowPositionToRepaySelect.value.repaymentSubMarketIndex != depositPositionToLiquidateSelect.value.liquidationSubMarketIndex)
-    {
-      //Check if Liquidator Liquidation Tab Account has been initialized
-      const liquidatorLiquidationTabAccount = lendingUserTabAccountsHashMap.map.get(depositPositionToLiquidateSelect.value.liquidationTokenId.toString() +
-      depositPositionToLiquidateSelect.value.liquidationSubMarketOwnerAddress.toString() +
-      depositPositionToLiquidateSelect.value.liquidationSubMarketIndex.toString() +
-      connectedWallet.addressString +
-      accountSelect.value.toString())
-
-      //Add Lending User Tab Account to Lending User Look Up Table if it doesn't exist
-      if(!liquidatorLiquidationTabAccount)
-      {
-        //Determine PDA for new LendingUserTabAccount that will be created
-        const liquidatorLiquidationTabAccountPDA = getLendingUserTabAccountPDA(depositPositionToLiquidateSelect.value.liquidationTokenId,
-        depositPositionToLiquidateSelect.value.liquidationSubMarketOwnerAddress,
-        depositPositionToLiquidateSelect.value.liquidationSubMarketIndex,
-        connectedWallet.publicKey,
-        accountSelect.value)
-
-        if(!doesKeyExistInLookUpTable(connectedWallet.lendingUserLookUpTableAccount, liquidatorLiquidationTabAccountPDA))
-          addressesToExtend.push(liquidatorLiquidationTabAccountPDA)
-      }
-
-      //Going to try not adding the monthly statement accounts to the lookuptables since there will always be more monthly statements
-      //Check if Liquidator Liquidation Monthly Statement Account has been initialized
-      /*const liquidatorLiquidationMonthlyStatement = lendingUserMonthlyStatementsHashMap.map.get(anchorPrograms.currentStatementMonthNumber.toString() +
-      anchorPrograms.currentStatementYear.toString() +
-      depositPositionToLiquidateSelect.value.liquidationTokenId.toString() +
-      depositPositionToLiquidateSelect.value.liquidationSubMarketOwnerAddress.toString() +
-      depositPositionToLiquidateSelect.value.liquidationSubMarketIndex.toString() +
-      connectedWallet.addressString +
-      accountSelect.value.toString())
-
-      //Add Monthly Statement Account to Lending User Look Up Table if it doesn't exist
-      if(!liquidatorLiquidationMonthlyStatement)
-      {
-        //Determine PDA for new MonthlyStatementAccount that will be created
-        const liquidatorLiquidationMonthlyStatementPDA = getLendingUserMonthlyStatementAccountPDA(anchorPrograms.currentStatementMonthNumber,
-        anchorPrograms.currentStatementYear,
-        depositPositionToLiquidateSelect.value.liquidationTokenId,
-        depositPositionToLiquidateSelect.value.liquidationSubMarketOwnerAddress,
-        depositPositionToLiquidateSelect.value.liquidationSubMarketIndex,
-        connectedWallet.publicKey,
-        accountSelect.value)
-
-        if(!doesKeyExistInLookUpTable(connectedWallet.lendingUserLookUpTableAccount, liquidatorLiquidationMonthlyStatementPDA))
-          addressesToExtend.push(liquidatorLiquidationMonthlyStatementPDA)
-      }*/
-    }
-
-    if(addressesToExtend.length > 0)
-    {
-      const extendLookUpTableInstruction = AddressLookupTableProgram.extendLookupTable(
-      {
-        authority: connectedWallet.publicKey,
-        payer: connectedWallet.publicKey,
-        lookupTable: liquidatorLookUpTableAddress,
-        addresses: addressesToExtend
-      })
-
-      liquidatorLookUpTableInstructionsToSend.push(extendLookUpTableInstruction)
-    }
-
-    return [liquidatorLookUpTableInstructionsToSend, liquidatorLookUpTableAddress, creatingNewLookUpTable]
-  }
-
   async function liquidateAccount()
   {
     var liquidateFunctionCallName = ""
@@ -1301,11 +1150,10 @@
 
       const remainingTabAccounts = lendingUserRemainingTabAccountListHashMap.map.get(liquidatiAddress.value.toString() + liquidatiAccountIndex.value.toString())
       var instructionsToSend = []
-      var lookUpTableAccounts = []
       var refreshingLiquidatiRemainingAccounts = []
       var payingOffInsolventAccount = false
 
-      const [uniqueTokenIds, createLiquidatiMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts, subMarketOwnerArray] =
+      const [uniqueTokenIds, createLiquidatiMonthlyStatementInstructions, lendingTabSubMarketAndMonthlyStatementRemainingAccounts] =
       await getNeccessaryRefreshInstructionData(remainingTabAccounts, liquidatiAddress.value, liquidatiAccountIndex.value)
 
       const uniqueTokenReserveRemainingAccounts = getTokenReserveRemainingAccounts(uniqueTokenIds)
@@ -1317,8 +1165,6 @@
 
       if(repayMax.value && !solvent.value)
         payingOffInsolventAccount = true;
-
-      const [liquidatorLookUpTableInstructionsToSend, liquidatorUserLookUpTableAddress, creatingNewLookUpTable] = await createLiquidatorLookUpTableInstructions()
 
       const refreshLiquidatiHealthAndTokenReservesInstruction = await anchorPrograms.lending.lendingProgram.methods.refreshUserHealthChunkAndTokenReserves(liquidatiAccountIndex.value,
         uniqueTokenReserveRemainingAccounts.length,
@@ -1340,6 +1186,12 @@
 
       var liquidateAccountInstruction: anchor.web3.TransactionInstruction 
 
+      var newLiquidator = false
+      const lendingUserAccount = lendingUserHashMap.map.get(connectedWallet.addressString + accountSelect.value.toString())
+
+      if(!lendingUserAccount)
+        newLiquidator = true
+
       //If the Sub Markets are the same, the Tokens also have to be the same
       //The only cases missing are liquidating yourself from the same account index. You can still liquidate yourself, you just need a second account from your wallet.
       if(subMarketsAreSame)
@@ -1354,8 +1206,7 @@
           repayMax.value,
           payingOffInsolventAccount,
           depositLiquidationToWallet.value,
-          creatingNewLookUpTable ? accountName.value : null,
-          creatingNewLookUpTable ? liquidatorUserLookUpTableAddress : null
+          newLiquidator ? accountName.value : null//Transactions are smaller when you don't need to pass in optional variables.
         )
         .accounts({
           liquidatiAccountOwner: liquidatiAddress.value,
@@ -1380,8 +1231,7 @@
           repayMax.value,
           payingOffInsolventAccount,
           depositLiquidationToWallet.value,
-          creatingNewLookUpTable ? accountName.value : null,
-          creatingNewLookUpTable ? liquidatorUserLookUpTableAddress : null
+          newLiquidator ? accountName.value : null//Transactions are smaller when you don't need to pass in optional variables.
         )
         .accounts({
           liquidatiAccountOwner: liquidatiAddress.value,
@@ -1409,8 +1259,7 @@
           repayMax.value,
           payingOffInsolventAccount,
           depositLiquidationToWallet.value,
-          creatingNewLookUpTable ? accountName.value : null,
-          creatingNewLookUpTable ? liquidatorUserLookUpTableAddress : null
+          newLiquidator ? accountName.value : null//Transactions are smaller when you don't need to pass in optional variables.
         )
         .accounts({
           liquidatiAccountOwner: liquidatiAddress.value,
@@ -1426,33 +1275,9 @@
 
       instructionsToSend.push(...createLiquidatiMonthlyStatementInstructions)
       instructionsToSend.push(refreshLiquidatiHealthAndTokenReservesInstruction)
-      instructionsToSend.push(...liquidatorLookUpTableInstructionsToSend)
       instructionsToSend.push(liquidateAccountInstruction)
 
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      //Get SubMarket Look Up Table
-      //Only worth if there are 2 or more submarkets of the same owner.
-      for(var i=0; i<subMarketOwnerArray.length; i++)
-      {
-        if(subMarketOwnerArray[i].count >= 2)
-        {
-          const subMarketLookTableAccount = subMarketLookUpTableByOwnerHashMap.map.get(subMarketOwnerArray[i].subMarketOwnerAddress)
-          lookUpTableAccounts.push(subMarketLookTableAccount)
-        }
-      }
-
-      //Get Liquidati Lending User Look Up Table Account
-      const liquidatiLendingAccount = lendingUserHashMap.map.get(liquidatiAddress.value.toString() + liquidatiAccountIndex.value.toString())
-      const liquidatiLookUpTableAccount = await getAddressLookUpTableProgramAccountWrapper(liquidatiLendingAccount.lookUpTableAddress)
-      lookUpTableAccounts.push(liquidatiLookUpTableAccount)
-
-      //Get Liquidator Lending User Look Up Table Account
-      if(connectedWallet.lendingUserLookUpTableAccount)//Won't be available if first lending action
-        lookUpTableAccounts.push(connectedWallet.lendingUserLookUpTableAccount)
-
-      const signedTransactions = await userSignsLendingTransactions(instructionsToSend, lookUpTableAccounts)
+      const signedTransactions = await userSignsLendingTransactions(instructionsToSend)
 
       for(var i=0; i<signedTransactions.length; i++)
       {

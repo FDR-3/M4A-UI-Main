@@ -18,11 +18,7 @@
     submitterAddressOfClaimBeingProcessed: "",
     tokenBalanceMap: new Map<number, string>(), //Balances in the user's wallet
     selectedLendingUserAccountIndex: 0,
-    lendingUserLookUpTableAddress: undefined,
-    lendingUserLookUpTableAccount: undefined,
-    lendingUserLUTAccountReady: false,
-    missingLUTAddresses: [] as PublicKey[],
-    missingLUTAddressDescriptions: [] as string[],
+    hasLendingAccount: false,
     isTempPriceAccountAlive: false
   })
 

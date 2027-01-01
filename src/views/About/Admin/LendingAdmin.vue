@@ -177,7 +177,7 @@
   import { IonButton, IonInput, IonText, IonLabel } from '@ionic/vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
-  import { confirmLendingTransaction, doesKeyExistInLookUpTable, toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
+  import { confirmLendingTransaction, toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
   import { anchorPrograms, monthList } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { tokenIds, LegacyTokenProgramID, TokenProgram2022ID } from '/src/assets/constants/Addresses.ts'
   import { tokenReserveFontEndInfoHashMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
@@ -190,8 +190,8 @@
   import EditTokenReserveModal from '/src/components/smart contracts/lending protocol/EditTokenReserveModal.vue'
   import CreateSubMarketModal from '/src/components/smart contracts/lending protocol/CreateSubMarketModal.vue'
   import CollectSubMarketFeesModal from '/src/components/smart contracts/lending protocol/CollectSubMarketFeesModal.vue'
-  import { PublicKey, AddressLookupTableProgram } from "@solana/web3.js"
-  import { getTokenReservePDA, sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
+  import { PublicKey } from "@solana/web3.js"
+  import { sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
   import * as anchor from "@coral-xyz/anchor"
 
   const toast = inject('toast')
@@ -292,20 +292,6 @@
     try
     {
       var instructionsToSend = []
-      var lookUpTableAccounts = []
-      const tokenReservePDA = getTokenReservePDA(tokenMintAddressInput.value)
-
-      if(!doesKeyExistInLookUpTable(anchorPrograms.lendingProtocolLookUpTableAccount, tokenReservePDA))
-      {
-        const extendLookUpTableInstruction = AddressLookupTableProgram.extendLookupTable(
-        {
-          authority: connectedWallet.publicKey,
-          payer: connectedWallet.publicKey,
-          lookupTable: anchorPrograms.lendingProtocolLookUpTableAddress,
-          addresses: [tokenReservePDA]
-        })
-        instructionsToSend.push(extendLookUpTableInstruction)
-      }
 
       const addTokenReserveInstruction = await anchorPrograms.lending.lendingProgram.methods.addTokenReserve(
         tokenDecimalCountInput.value,
@@ -317,10 +303,7 @@
       .instruction()
       instructionsToSend.push(addTokenReserveInstruction)
 
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend, lookUpTableAccounts)
+      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend)
 
       await confirmLendingTransaction(tx, toast, "add_token_reserve")
 
@@ -338,15 +321,11 @@
     try
     {
       var instructionsToSend = []
-      var lookUpTableAccounts = []
 
       instructionsToSend.push(await anchorPrograms.lending.lendingProgram.methods.updateCurrentStatementMonthAndYear(
         monthSelect.value, Number(statementYearInput.value)).instruction())
 
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend, lookUpTableAccounts)
+      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend)
 
       await confirmLendingTransaction(tx, toast, "update_current_statement_month_and_year")
     }
@@ -358,18 +337,13 @@
 
   async function updateMaxTabAmount()
   {
-
     try
     {
       var instructionsToSend = []
-      var lookUpTableAccounts = []
 
       instructionsToSend.push(await anchorPrograms.lending.lendingProgram.methods.updateMaxTabAmount(maxTabsPerLendingAccount.value).instruction())
 
-      //Get Lending Protocol Look Up Table Account
-      lookUpTableAccounts.push(anchorPrograms.lendingProtocolLookUpTableAccount)
-
-      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend, lookUpTableAccounts)
+      const tx = await sendVersionedLendingProtocolTransaction(instructionsToSend)
 
       await confirmLendingTransaction(tx, toast, "update_max_tab_amount")
     }
