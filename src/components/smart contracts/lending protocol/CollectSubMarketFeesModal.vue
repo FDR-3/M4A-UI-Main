@@ -164,7 +164,7 @@
   import { getCustomOrTrimmedUserDisplayName } from '/src/assets/contracts/Solana/ChatProtocol.vue'
   import { trimAddress } from '/src/assets/contracts/WalletHelper.vue'
   import CurrentMonthlyStatement from './CurrentMonthlyStatement.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
 
   const toast = inject('toast')
   const colorHexValue = inject('colorHexValue')

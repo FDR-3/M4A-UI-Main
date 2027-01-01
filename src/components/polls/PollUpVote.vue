@@ -41,7 +41,7 @@
   import { parseDollarAmountStringFromDecimal, confirmChatTransaction, toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
 
   defineProps(['pollIndex', 'pollOptionIndex', 'colorName', 'colorHexValue'])
 

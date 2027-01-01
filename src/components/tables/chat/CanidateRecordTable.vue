@@ -109,7 +109,7 @@
   import { search } from 'ionicons/icons'
   import { copyAddress, copyFullAddressText } from '/src/assets/contracts/WalletHelper.vue'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
 
   const props = defineProps(
   [

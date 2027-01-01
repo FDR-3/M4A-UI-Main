@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
   import { PublicKey } from "@solana/web3.js"
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { sleep, MAX_RETRY_FETCH, RETRY_TIME_OUT, RETRY_MESSAGE, ERROR_429 } from '/src/assets/helperFunctions/sleep.ts'

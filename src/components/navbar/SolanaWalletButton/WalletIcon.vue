@@ -2,19 +2,19 @@
   <i class="swv-button-icon">
     <img
       v-if="wallet"
-      :src="wallet.adapter.icon"
-      :alt="`${wallet.adapter.name} icon`"
+      :src="wallet.icon"
+      :alt="`${wallet.name} icon`"
     />
   </i>
 </template>
 
 <script lang="ts">
   import { defineComponent, PropType, toRefs } from "vue"
-  import  Wallet  from '/src/components/navbar/SolanaWalletButton/types/Wallet.ts'
+  import { InHouseWalletAdapter } from './useWallet'
 
   export default defineComponent({
     props: {
-      wallet: Object as PropType<Wallet>,
+      wallet: Object as PropType<InHouseWalletAdapter>,
     },
     setup(props) {
       return toRefs(props)

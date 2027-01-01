@@ -143,7 +143,7 @@
   import VideoVoteProgressBar from '/src/components/pages/VideoVoteProgressBar.vue'
   import { navigation, MenuIndex } from '/src/assets/globalStates/Navigation.vue'
   import { parseDollarAmountStringFromDecimal, confirmChatTransaction, toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
   import { anchorPrograms, SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
 
   const toast = inject('toast')

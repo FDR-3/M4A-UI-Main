@@ -35,15 +35,12 @@
             <ul class="swv-modal-list">
               <li
                 v-for="wallet in walletsToDisplay"
-                :key="wallet.adapter.name"
-                @click="
-                  selectWallet(wallet.adapter.name);
-                  closeModal()
-                "
+                :key="wallet.name"
+                @click="handleSelectWallet(wallet.name)"
               >
                 <button class="swv-button">
                   <wallet-icon :wallet="wallet"></wallet-icon>
-                  <ion-text v-text="wallet.adapter.name" color="dark"></ion-text>
+                  <ion-text v-text="wallet.name" color="dark"></ion-text>
                   <div
                     v-if="wallet.readyState === 'Installed'"
                     class="swv-wallet-status"
@@ -80,9 +77,7 @@
 
 <script setup lang="ts">
   import { IonLabel, IonText } from '@ionic/vue'
-  import { useWallet }  from 'solana-wallets-vue'
-  import { WalletReadyState } from "@solana/wallet-adapter-base"
-  import  Wallet  from '/src/components/navbar/SolanaWalletButton/types/Wallet.ts'
+  import { useWallet, InHouseWalletAdapter, WalletReadyState } from './useWallet'
   import { onClickOutside, onKeyStroke, useScrollLock } from "@vueuse/core"
   import { useSlots, computed, nextTick, Ref, ref, toRefs, watch } from "vue"
   import WalletIcon from "/src/components/navbar/SolanaWalletButton/WalletIcon.vue"
@@ -96,12 +91,12 @@
   const closeModal = () => (modalOpened.value = false)
   const hasLogo = computed(() => !!slots.logo || !!props.logo)
 
-  const { wallets, select: selectWallet } = useWallet()
+  const { wallets, select: selectWallet, connect: connectWallet } = useWallet()
   const orderedWallets = computed(() => 
   {
-    const installed: Wallet[] = []
-    const notDetected: Wallet[] = []
-    const loadable: Wallet[] = []
+    const installed: InHouseWalletAdapter[] = []
+    const notDetected: InHouseWalletAdapter[] = []
+    const loadable: InHouseWalletAdapter[] = []
 
     wallets.value.forEach((wallet) => 
     {
@@ -118,14 +113,13 @@
 
   const expandedWallets = ref(false)
   const featuredWallets = computed(() =>
-    orderedWallets.value.slice(0, props.featured)
-  )
+    orderedWallets.value.slice(0, props.featured))
+    
   const hiddenWallets = computed(() =>
-    orderedWallets.value.slice(props.featured)
-  )
+    orderedWallets.value.slice(props.featured))
+
   const walletsToDisplay = computed(() =>
-    expandedWallets.value ? wallets.value : featuredWallets.value
-  )
+    expandedWallets.value ? wallets.value : featuredWallets.value)
 
   // Close the modal when clicking outside of it or when pressing Escape.
   onClickOutside(modalPanel, closeModal)
@@ -155,13 +149,23 @@
     }
   })
 
-  // Bring focus inside the modal when it opens.
-  watch(modalOpened, (isOpened) => {
-    if(!isOpened) return
+  //Bring focus inside the modal when it opens.
+  watch(modalOpened, (isOpened) =>
+  {
+    if(!isOpened)
+      return
+
     nextTick(() =>
       modalPanel.value?.querySelectorAll("button")?.[0]?.focus()
     )
   })
+
+  async function handleSelectWallet(walletName: string)
+  {
+    await selectWallet(walletName)
+    closeModal()
+    await connectWallet().catch(() => {})
+  }
 
   // Lock the body scroll when the modal opens.
   const scrollLock = useScrollLock(document.body)

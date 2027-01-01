@@ -21,9 +21,7 @@
   getTokenReserveStatsPDA,
   getSubMarketStatsPDA,
   getLendingStatsPDA,
-  getUserLendingStatsPDA,
-  getAddressLookUpTableProgramAccountWrapper,
-  setSubMarketLookUpTableHashMap } from '/src/assets/contracts/Solana/LendingProtocol.vue'
+  getUserLendingStatsPDA } from '/src/assets/contracts/Solana/LendingProtocol.vue'
   import { tokenReserves } from '/src/assets/globalStates/lending/TokenReserves.vue'
   import { subMarkets } from '/src/assets/globalStates/lending/SubMarkets.vue'
   import { lendingUserMonthlyStatements } from '/src/assets/globalStates/lending/LendingUsers.vue'
@@ -52,8 +50,6 @@
       anchorPrograms.currentStatementMonthNumber = lendingProtocol.currentStatementMonth
       anchorPrograms.currentStatementYear = lendingProtocol.currentStatementYear
       anchorPrograms.maxTabsPerLendingAccount = lendingProtocol.maxTabsPerLendingAccount
-      anchorPrograms.lendingProtocolLookUpTableAddress = lendingProtocol.lookUpTableAddress
-      anchorPrograms.lendingProtocolLookUpTableAccount = await getAddressLookUpTableProgramAccountWrapper(anchorPrograms.lendingProtocolLookUpTableAddress)
       anchorPrograms.isLendingProtocolInitialized = true
     }
     await listenForLendingProtocolChanges()
@@ -79,7 +75,6 @@
 
     //SubMarkets
     subMarkets.data = await getSubMarkets()
-    await setSubMarketLookUpTableHashMap()
     await listenForSubMarketChanges()
 
     //Lending Users
@@ -140,9 +135,6 @@
           //Handle account change..
           tokenReserves.data = await getTokenReserves()
           setTokenReserveFontEndInfoHashMap()
-
-          await sleep(1000) //1000 milliseconds = 1 second. Waiting for next block slot if a new token reserve pda was added to look up table
-          anchorPrograms.lendingProtocolLookUpTableAccount = await getAddressLookUpTableProgramAccountWrapper(anchorPrograms.lendingProtocolLookUpTableAddress)
         })
 
         break
@@ -171,8 +163,6 @@
         {
           //Handle account change..
           subMarkets.data = await getSubMarkets()
-
-          await setSubMarketLookUpTableHashMap()
         })
 
         break
@@ -271,10 +261,7 @@
           anchorPrograms.currentStatementMonthNumber = lendingProtocol.currentStatementMonth
           anchorPrograms.currentStatementYear = lendingProtocol.currentStatementYear
           anchorPrograms.maxTabsPerLendingAccount = lendingProtocol.maxTabsPerLendingAccount
-          anchorPrograms.lendingProtocolLookUpTableAddress = lendingProtocol.lookUpTableAddress
 
-          if(!anchorPrograms.lendingProtocolLookUpTableAccount)
-            anchorPrograms.lendingProtocolLookUpTableAccount = await getAddressLookUpTableProgramAccountWrapper(anchorPrograms.lendingProtocolLookUpTableAddress)
           if(!anchorPrograms.isLendingProtocolInitialized)
             anchorPrograms.isLendingProtocolInitialized = true
         })

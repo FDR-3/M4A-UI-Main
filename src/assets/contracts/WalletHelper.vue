@@ -7,7 +7,7 @@
   import { Token, ASSOCIATED_TOKEN_PROGRAM_ID } from "@solana/spl-token"
   import { JITO_TIP_ACCOUNTS } from '/src/assets/constants/Addresses.ts'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
 
   const BASE_PRIORITY_FEE = 1000
   export const VOTE_COST = 0.04

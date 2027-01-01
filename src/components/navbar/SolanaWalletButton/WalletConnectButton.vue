@@ -15,10 +15,10 @@
 </template>
 
 <script setup lang="ts">
-  import { IonButton } from '@ionic/vue'
+  import { IonButton, IonIcon } from '@ionic/vue'
   import { closeOutline } from 'ionicons/icons'
   import { computed, toRefs } from "vue"
-  import { useWallet } from 'solana-wallets-vue'
+  import { useWallet } from './useWallet'
   import { SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
   import WalletIcon from "./WalletIcon.vue"
 

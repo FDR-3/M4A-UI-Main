@@ -156,7 +156,7 @@
   import { getUserDisplayName, getCustomOrTrimmedUserDisplayName } from '/src/assets/contracts/Solana/ChatProtocol.vue'
   import { chatAccountHashMap, customUserNameHashMap }  from '/src/assets/globalStates/chat/ChatAccounts.vue'
   import { postVoteRecords } from '/src/assets/globalStates/chat/PostVoteRecords.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
   import RIPRainbowStarWolf from '/src/components/fancy/rip/RIPRainbowStarWolf.vue'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
   import cloneDeep from 'lodash/cloneDeep'

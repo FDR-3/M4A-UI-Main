@@ -1,8 +1,8 @@
 <script lang="ts">
   import { computed, shallowRef, ref } from "vue"
-  import { useAnchorWallet } from 'solana-wallets-vue'
+  import { useAnchorWallet } from '/src/components/navbar/SolanaWalletButton/WalletButton.vue'
   import { Connection, clusterApiUrl } from "@solana/web3.js"
-  import { AnchorProvider, Program } from "@coral-xyz/anchor"
+  import { AnchorProvider, Program } from "@anchor-lang/core"
   import idl1 from "/src/assets/contracts/Solana/LendingProtocol.json"
   import idl2 from "/src/assets/contracts/Solana/LendingProtocol2.json"
   import { LendingProtocol } from "./lending.ts"//including the type doesn't seem to help with auto complete/IDE suggestions when programing in the front end, not sure how to fix that

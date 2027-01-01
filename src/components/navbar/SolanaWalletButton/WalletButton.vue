@@ -85,7 +85,7 @@
   import { onClickOutside, useClipboard } from "@vueuse/core"
   import { IonButton, IonLabel, IonPopover, IonText } from '@ionic/vue'
   import { PublicKey, AccountInfo } from "@solana/web3.js"
-  import { useWallet } from 'solana-wallets-vue'
+  import { useWallet } from './useWallet'
   import { navigation, MenuIndex } from '/src/assets/globalStates/Navigation.vue'
   import WalletConnectButton from '/src/components/navbar/SolanaWalletButton/WalletConnectButton.vue'
   import WalletIcon from './WalletIcon.vue'
@@ -101,7 +101,7 @@
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
   import { anchorPrograms, SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { sleep, MAX_RETRY_FETCH, RETRY_TIME_OUT, RETRY_MESSAGE, ERROR_429 } from '/src/assets/helperFunctions/sleep.ts'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
 
   const props = defineProps(['featured', 'container', 'logo', 'dark', 'colorName', 'connectButton', 'colorHexValue'])
   

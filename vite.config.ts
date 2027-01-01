@@ -10,7 +10,7 @@ import rollupNodePolyFill from 'rollup-plugin-node-polyfills'; // Note: This is 
 
 //https://vitejs.dev/config/
 export default defineConfig({
-  //This 'define' fixes error:  ReferenceError: process is not defined at node_modules/@pythnetwork/pyth-solana-receiver/node_modules/@coral-xyz/anchor/dist/cjs/utils/common.js
+  //This 'define' fixes error:  ReferenceError: process is not defined at node_modules/@pythnetwork/pyth-solana-receiver/node_modules/@anchor-lang/core/dist/cjs/utils/common.js
   define: {
     'process.env': {},
   },

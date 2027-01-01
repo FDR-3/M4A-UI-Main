@@ -6,7 +6,7 @@
   import { hidenCommentSections } from '/src/assets/globalStates/chat/CommentSections.vue'
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { sleep, MAX_RETRY_FETCH, RETRY_TIME_OUT, RETRY_MESSAGE, ERROR_429 } from '/src/assets/helperFunctions/sleep.ts'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
 
   var currentCommentCount = new anchor.BN(0)
   var currentEditedCommentCount = new anchor.BN(0)

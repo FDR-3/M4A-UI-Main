@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
   import { tokenReserves, tokenReserveFontEndInfoHashMap, tokenReservesHashMap, tokenIdHashMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
   import { subMarkets,
@@ -286,76 +286,6 @@
         {
           console.log(error)
           return []
-        }
-        else
-        {
-          console.log(RETRY_MESSAGE + RETRY_TIME_OUT*i*2/1000)
-          await sleep(RETRY_TIME_OUT*i*2)
-        }
-      }
-    }
-  }
-
-  export async function setSubMarketLookUpTableHashMap()
-  {
-    console.log("Setting SubMarket Look Up By Owner Table Hash Map")
-    
-    var subMarketLookUpTableMap = new Map<string, any>()
-
-    const allSubMarketOwnerLookUpTables = await getSubMarketLookUpTablesWrapper()
-
-    //Create TokenReserve/SubMarket hash map and SubMarket list for tables
-    for(var i=0; i<allSubMarketOwnerLookUpTables.length; i++)
-    {
-      const nativeProgramSubMarketOwnerLookUpTableAccount = allSubMarketOwnerLookUpTables[i].account
-
-      const addressLookupTableProgramSubMarketOwnerLookUpTableAccount = await getAddressLookUpTableProgramAccountWrapper(nativeProgramSubMarketOwnerLookUpTableAccount.lookUpTableAddress)
-
-      subMarketLookUpTableMap.set(nativeProgramSubMarketOwnerLookUpTableAccount.owner.toString(), addressLookupTableProgramSubMarketOwnerLookUpTableAccount)  
-    }
-   
-    subMarketLookUpTableByOwnerHashMap.map = cloneDeep(subMarketLookUpTableMap)
-  }
-
-
-  async function getSubMarketLookUpTablesWrapper()
-  {
-    for(var i=1; i<=MAX_RETRY_FETCH; i++)
-    {
-      try
-      {
-        return await anchorPrograms.lending.lendingProgram.account.subMarketOwnerLookUpTable.all()
-      }
-      catch(error: any)
-      {
-        if(!error.message.includes(ERROR_429))
-        {
-          console.log(error)
-          return []
-        }
-        else
-        {
-          console.log(RETRY_MESSAGE + RETRY_TIME_OUT*i*2/1000)
-          await sleep(RETRY_TIME_OUT*i*2)
-        }
-      }
-    }
-  }
-
-  export async function getAddressLookUpTableProgramAccountWrapper(lookUpTableAddress: PublicKey)
-  {
-    for(var i=1; i<=MAX_RETRY_FETCH; i++)
-    {
-      try
-      {
-        return (await anchorPrograms.lending.lendingProgram.provider.connection.getAddressLookupTable(lookUpTableAddress)).value
-      }
-      catch(error: any)
-      {
-        if(!error.message.includes(ERROR_429))
-        {
-          console.log(error)
-          return undefined
         }
         else
         {
@@ -1277,13 +1207,13 @@
     {
       const { blockhash } = await anchorPrograms.lending.lendingProgram.provider.connection.getLatestBlockhash()
 
-      const messageV0 = new TransactionMessage({
+      const messageV1 = new TransactionMessage({
         payerKey: connectedWallet.publicKey,
         recentBlockhash: blockhash,
         instructions: instructionsToSend
-      }).compileToV0Message()
+      }).compileToV1Message()
 
-      const transaction = new VersionedTransaction(messageV0)
+      const transaction = new VersionedTransaction(messageV1)
 
       const size = transaction.serialize().length
       console.log(`Transaction Size: ${size} bytes`)
@@ -1376,7 +1306,7 @@
               payerKey,
               recentBlockhash: blockhash,
               instructions: testInstructions
-            }).compileToV0Message()
+            }).compileToV1Message()
 
             const testTx = new VersionedTransaction(testMessage)
             const testSize = testTx.serialize().length
@@ -1406,7 +1336,7 @@
               payerKey,
               recentBlockhash: blockhash,
               instructions: [placeholderUnitPriceIx, placeholderLimitIx, ...currentBatch]
-            }).compileToV0Message()
+            }).compileToV1Message()
             
             if(new VersionedTransaction(singleTxMessage).serialize().length > MAX_UNSIGNED_SIZE)
               throw new Error(`Instruction at index ${i} is too large to fit in a single transaction on its own!`)
@@ -1426,7 +1356,7 @@
           payerKey,
           recentBlockhash: blockhash,
           instructions: [placeholderUnitPriceIx, placeholderLimitIx, ...batch]
-        }).compileToV0Message()
+        }).compileToV1Message()
 
         const simTx = new VersionedTransaction(simMessage)
         const simulation = await connection.simulateTransaction(simTx, { sigVerify: false })*/
@@ -1475,7 +1405,7 @@
           payerKey,
           recentBlockhash: blockhash,
           instructions: batchWithCompute
-        }).compileToV0Message()
+        }).compileToV1Message()
 
         return new VersionedTransaction(finalMessage)
       }

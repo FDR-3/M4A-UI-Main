@@ -187,12 +187,12 @@
   import AdminTokenReservesTable from '/src/components/tables/lending/admin/AdminTokenReservesTable.vue'
   import MintTestToken from '/src/components/smart contracts/lending protocol/admin/MintTestToken.vue'
   import SetPriceOracle from '/src/components/smart contracts/lending protocol/admin/SetPriceOracle.vue'
-  import EditTokenReserveModal from '/src/components/smart contracts/lending protocol/EditTokenReserveModal.vue'
+  import EditTokenReserveModal from '/src/components/smart contracts/lending protocol/admin/EditTokenReserveModal.vue'
   import CreateSubMarketModal from '/src/components/smart contracts/lending protocol/CreateSubMarketModal.vue'
   import CollectSubMarketFeesModal from '/src/components/smart contracts/lending protocol/CollectSubMarketFeesModal.vue'
   import { PublicKey } from "@solana/web3.js"
   import { sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
 
   const toast = inject('toast')
 

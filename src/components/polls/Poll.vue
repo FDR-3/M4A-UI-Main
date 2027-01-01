@@ -134,7 +134,7 @@
   import { convertUnixTimeToLocalDate, convertUnixTimeToLocalTime } from '/src/assets/helperFunctions/UnixTimeStampHelper.ts'
   import { customUserNameHashMap }  from '/src/assets/globalStates/chat/ChatAccounts.vue'
   import { trimAddress } from '/src/assets/contracts/WalletHelper.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
 
   const props = defineProps(['pollIndex', 'colorName', 'colorHexValue'])
 

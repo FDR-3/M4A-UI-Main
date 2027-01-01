@@ -289,7 +289,7 @@
   import Column from 'primevue/column'
   import { FilterMatchMode } from '@primevue/core/api'
   import { confirmChatTransaction, toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
   import {  PublicKey } from "@solana/web3.js"
 

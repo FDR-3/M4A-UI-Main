@@ -110,7 +110,7 @@
   import DownVoteSVG from './DownVoteSVG.vue'
   import { navigation, MenuIndex } from '/src/assets/globalStates/Navigation.vue'
   import { parseDollarAmountStringFromDecimal, confirmChatTransaction, toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
 
   const props = defineProps(

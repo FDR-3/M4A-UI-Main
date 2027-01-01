@@ -640,7 +640,7 @@
     getClaim,
     getHospital,
     getInsuranceCompany } from '/src/assets/contracts/Solana/M4AProtocol.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
   import { hospitalTypeOptions, HospitalTypes } from '/src/types/HospitalTypes.ts'
   import { statusTypes } from '/src/types/statusTypes.ts'
   import { trimAddress,

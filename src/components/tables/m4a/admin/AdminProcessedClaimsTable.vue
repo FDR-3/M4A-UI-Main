@@ -409,7 +409,7 @@
     parseDollarAmountStringFromDecimal,
     confirmM4ATransaction,
     toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
 
   defineEmits(['toggleProcessorsTable', 'toggleClaimQueueTable', 'toggleHospitalTable', 'toggleInsuranceCompanyTable', 'toggleProcessedClaimsTable'])

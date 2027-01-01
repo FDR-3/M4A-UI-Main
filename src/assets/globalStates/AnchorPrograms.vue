@@ -1,7 +1,7 @@
 <script lang="ts">
   import { reactive } from 'vue'
   import { PublicKey } from "@solana/web3.js"
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
 
   export const monthList = 
   [
@@ -87,8 +87,6 @@
     currentStatementMonthNumber: undefined, //newDate.getMonth() + 1,
     currentStatementYear: undefined, //newDate.getFullYear(),
     maxTabsPerLendingAccount: 0,
-    lendingProtocolLookUpTableAddress: undefined,
-    lendingProtocolLookUpTableAccount: undefined,
     isLendingProtocolInitialized: false,
     isLendingProtocolReady: false,
     jitoTipFloorAmount: 0,

@@ -264,7 +264,7 @@
   import { unixData } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { calculateNewBalance, calculateNewDebtBalance } from './InterestCalcHelpers.ts'
   import CurrentMonthlyStatement from './CurrentMonthlyStatement.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
   import * as bs58 from 'bs58'
 
   const toast = inject('toast')

@@ -257,7 +257,7 @@
     getNextSubmitterPatientIndex } from '/src/assets/contracts/Solana/M4AProtocol.vue'
   import { hospitalTypeOptions } from '/src/types/HospitalTypes.ts'
   import { confirmM4ATransaction, toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
 
   const props = defineProps(['stateName', 'countryIndex', 'stateIndex', 'colorHexValue'])

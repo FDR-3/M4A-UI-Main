@@ -227,7 +227,7 @@
   import { getHospital } from '/src/assets/contracts/Solana/M4AProtocol.vue'
   import { HospitalTypes } from '/src/types/HospitalTypes.ts'
   import { confirmM4ATransaction, toastPreTransactionError, parseDollarAmountStringFromFixed2PointNotation } from '/src/assets/contracts/WalletHelper.vue'
-  import * as anchor from "@coral-xyz/anchor"
+  import * as anchor from "@anchor-lang/core"
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
 
   defineEmits(['toggleProcessorsTable', 'toggleClaimQueueTable', 'toggleInsuranceCompanyTable', 'toggleProcessedClaimsTable'])
