@@ -5,7 +5,6 @@
   import { subMarkets,
     subMarketsHashMap,
     subMarketOwnerHashMap,
-    subMarketLookUpTableByOwnerHashMap,
     subMarketByTokenIdAndOwnerHashMap,
     tokenReserveSubMarketListHashMap } from '/src/assets/globalStates/lending/SubMarkets.vue'
   import type { SubMarketOwner } from '/src/assets/globalStates/lending/SubMarkets.vue'
@@ -33,9 +32,9 @@
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { sleep, MAX_RETRY_FETCH, RETRY_TIME_OUT, RETRY_MESSAGE, ERROR_429 } from '/src/assets/helperFunctions/sleep.ts'
   import { PublicKey,
-    AddressLookupTableAccount,
     VersionedTransaction,
-    TransactionMessage } from "@solana/web3.js"
+    TransactionMessage,
+    TransactionInstruction } from "@solana/web3.js"
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
   import { LOCAL_PRICE_ORACLE, USE_JITO_BUNDLES } from '/src/assets/globalStates/EnvironmentSettings.ts'
   import cloneDeep from 'lodash/cloneDeep'
@@ -634,7 +633,7 @@
     }
   }
 
-  export async function isTempPriceAccountAlive(userCallingPriceFunctions: PublicKey)
+  export async function isTempPriceAccountAlive(userCallingPriceFunctions: anchor.web3.PublicKey)
   {
     for(var i=1; i<=MAX_RETRY_FETCH; i++)
     {
@@ -929,13 +928,13 @@
     }
   }
 
-  export async function getSOLBalanceWrapper(solATA: PublicKey)
+  export async function getSOLBalanceWrapper(walletPublicKey: PublicKey)
   {
     for(var i=1; i<=MAX_RETRY_FETCH; i++)
     {
       try
       {
-        return await anchorPrograms.lending.lendingProgram.provider.connection.getBalance(solATA)
+        return await anchorPrograms.lending.lendingProgram.provider.connection.getBalance(walletPublicKey)
       }
       catch(error: any)
       {
@@ -1025,7 +1024,7 @@
     return oraclePriceValidatorPDA
   }
 
-  export function getPriceAccountPDA(userCallingPriceFunctions: PublicKey)
+  export function getPriceAccountPDA(userCallingPriceFunctions: anchor.web3.PublicKey)
   {
     const [oraclePriceAccountPDA] = anchor.web3.PublicKey.findProgramAddressSync
     (
@@ -1062,7 +1061,7 @@
     return tokenReserveStatsPDA
   }
 
-  export function getTokenReservePDA(tokenMintAddress: PublicKey)
+  export function getTokenReservePDA(tokenMintAddress: anchor.web3.PublicKey)
   {
     const [tokenReservePDA] = anchor.web3.PublicKey.findProgramAddressSync
     (
@@ -1087,7 +1086,7 @@
     return submarketStatsPDA
   }
 
-  export function getSubMarketPDA(tokenId: number, subMarketOwner: PublicKey, subMarketIndex: number)
+  export function getSubMarketPDA(tokenId: number, subMarketOwner: anchor.web3.PublicKey, subMarketIndex: number)
   {
     const [subMarketPDA] = anchor.web3.PublicKey.findProgramAddressSync
     (
@@ -1102,7 +1101,7 @@
     return subMarketPDA
   }
 
-  export function getSubMarketOwnerLookUpTablePDA(ownerAddress: PublicKey)
+  export function getSubMarketOwnerLookUpTablePDA(ownerAddress: anchor.web3.PublicKey)
   {
     const [subMarketOwnerLookUpTablePDA] = anchor.web3.PublicKey.findProgramAddressSync
     (
@@ -1139,7 +1138,7 @@
     return lendingUserStatsPDA
   }
 
-  export function getLendingUserAccountPDA(lendingUserAddress: PublicKey, lendingUserAccountIndex: number)
+  export function getLendingUserAccountPDA(lendingUserAddress: anchor.web3.PublicKey, lendingUserAccountIndex: number)
   {
     const [lendingUserAccountPDA] = anchor.web3.PublicKey.findProgramAddressSync
     (
@@ -1155,9 +1154,9 @@
 
   export function getLendingUserTabAccountPDA(
     tokenId: number,
-    subMarketOwnerAddress: PublicKey,
+    subMarketOwnerAddress: anchor.web3.PublicKey,
     subMarketIndex: number,
-    lendingUserAddress: PublicKey,
+    lendingUserAddress: anchor.web3.PublicKey,
     lendingUserAccountIndex: number)
   {
     const [lendingUserTabAccountPDA] = anchor.web3.PublicKey.findProgramAddressSync
@@ -1179,9 +1178,9 @@
     currentStatementMonth: number,
     currentStatementYear: number,
     tokenId: number,
-    subMarketOwnerAddress: PublicKey,
+    subMarketOwnerAddress: anchor.web3.PublicKey,
     subMarketIndex: number,
-    lendingUserAddress: PublicKey,
+    lendingUserAddress: anchor.web3.PublicKey,
     lendingUserAccountIndex: number)
   {
     const [lendingUserTabAccountPDA] = anchor.web3.PublicKey.findProgramAddressSync
@@ -1205,9 +1204,59 @@
   {
     try
     {
-      const { blockhash } = await anchorPrograms.lending.lendingProgram.provider.connection.getLatestBlockhash()
+      const { blockhash, lastValidBlockHeight } = await anchorPrograms.lending.lendingProgram.provider.connection.getLatestBlockhash()
 
+      const v3Instructions = instructionsToSend.map(
+      (ix) =>
+        new TransactionInstruction({
+          programId: new PublicKey(ix.programId.toBytes()),
+          keys: ix.keys.map((k) => ({
+            pubkey: new PublicKey(k.pubkey.toBytes()),
+            isSigner: k.isSigner,
+            isWritable: k.isWritable,
+          })),
+          data: ix.data,
+        })
+      )
+
+      //Compile v1 message using @solana/web3.js v3 (no lookup tables needed)
       const messageV1 = new TransactionMessage({
+        payerKey: connectedWallet.publicKey,
+        recentBlockhash: blockhash,
+        instructions: v3Instructions,
+      }).compileToV1Message({
+        computeUnitLimit: 400_000,
+        loadedAccountsDataSizeLimit: 64 * 1024 * 1024,
+      })
+
+      //Create Versioned Transaction
+      const transaction = new VersionedTransaction(messageV1)
+
+      return await anchorPrograms.lending.lendingProgram.provider.sendAndConfirm(transaction)
+
+      /*const v3Signers = await Promise.all(
+        signerKeypair.map((kp) => Keypair.fromSecretKey(kp.secretKey))
+      )
+
+      const size = transaction.serialize().length
+      console.log(`Transaction Size: ${size} bytes`)
+
+      await transaction.sign([...v3Signers])
+
+      const signature = await anchorPrograms.lending.lendingProgram.provider.connection.sendRawTransaction(
+        transaction.serialize()
+      )
+
+      return await anchorPrograms.lending.lendingProgram.provider.connection.confirmTransaction({
+        signature,
+        blockhash,
+        lastValidBlockHeight,
+      })*/
+
+
+
+
+      /*const messageV1 = new TransactionMessage({
         payerKey: connectedWallet.publicKey,
         recentBlockhash: blockhash,
         instructions: instructionsToSend
@@ -1218,7 +1267,7 @@
       const size = transaction.serialize().length
       console.log(`Transaction Size: ${size} bytes`)
 
-      return await anchorPrograms.lending.lendingProgram.provider.sendAndConfirm(transaction)
+      return await anchorPrograms.lending.lendingProgram.provider.sendAndConfirm(transaction)*/
     }
     catch(error)
     {
@@ -1486,7 +1535,7 @@
     return data
   }
 
-  export async function getNeccessaryRefreshInstructionData(userRemainingTabAccounts: any[], userAddress: PublicKey, userAccountIndex: number)
+  export async function getNeccessaryRefreshInstructionData(userRemainingTabAccounts: any[], userAddress: anchor.web3.PublicKey, userAccountIndex: number)
   {
     var uniqueTokenIds = new Set<number>()
     var lendingTabSubMarketAndMonthlyStatementRemainingAccounts = []
@@ -1521,7 +1570,7 @@
       userAddress.toString() +
       userAccountIndex.toString())
 
-      var monthlyStatementPDA: PublicKey
+      var monthlyStatementPDA: anchor.web3.PublicKey
 
       //Create monthly statement for the new month if it doesn't exist
       if(!monthlyStatement)
@@ -1532,7 +1581,7 @@
           userRemainingTabAccounts[i].subMarketIndex,
           userAccountIndex
         )
-        .accounts({ subMarketOwner: new PublicKey(userRemainingTabAccounts[i].subMarketOwnerAddress), lendingUserOwner: userAddress })
+        .accounts({ subMarketOwner: new anchor.web3.PublicKey(userRemainingTabAccounts[i].subMarketOwnerAddress), lendingUserOwner: userAddress })
         .instruction()
 
         createMonthlyStatementInstructions.push(createNewMonthlyStatementInstruction)
@@ -1541,7 +1590,7 @@
         monthlyStatementPDA = getLendingUserMonthlyStatementAccountPDA(anchorPrograms.currentStatementMonthNumber,
         anchorPrograms.currentStatementYear,
         userRemainingTabAccounts[i].tokenId,
-        new PublicKey(userRemainingTabAccounts[i].subMarketOwnerAddress),
+        new anchor.web3.PublicKey(userRemainingTabAccounts[i].subMarketOwnerAddress),
         userRemainingTabAccounts[i].subMarketIndex,
         userAddress,
         userAccountIndex)

@@ -1,7 +1,7 @@
 <script lang="ts">
+  import * as anchor from "@anchor-lang/core"
   import { computed } from "vue"
-  import { useAnchorWallet } from '/src/components/navbar/SolanaWalletButton/WalletButton.vue'
-  import { Connection, clusterApiUrl } from "@solana/web3.js"
+  import { useAnchorWallet } from '/src/components/navbar/SolanaWalletButton/useAnchorWallet.ts'
   import { AnchorProvider, Program } from "@anchor-lang/core"
   import idl1 from "/src/assets/contracts/Solana/M4AProtocol.json"
   //import idl2 from "/src/assets/contracts/Solana/M4AProtocol2.json"
@@ -19,7 +19,7 @@
   { 
     const wallet = useAnchorWallet()
 
-    connection = new Connection("https://m4a.io/DevNetProxy", preflightCommitment)
+    connection = new anchor.web3.Connection("https://m4a.io/DevNetProxy", preflightCommitment)
     /*if(isProduction())
       connection = new Connection("https://m4a.io/DevNetProxy", preflightCommitment)
     else

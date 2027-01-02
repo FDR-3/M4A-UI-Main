@@ -101,10 +101,17 @@
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
   import { anchorPrograms, SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { sleep, MAX_RETRY_FETCH, RETRY_TIME_OUT, RETRY_MESSAGE, ERROR_429 } from '/src/assets/helperFunctions/sleep.ts'
+  import { markRaw } from "vue"
+  import { AnchorProvider, Program, type Idl } from "@anchor-lang/core"
+  import type { AnchorWallet } from "./useAnchorWallet"
+  import idlLending1 from "/src/assets/contracts/Solana/LendingProtocol.json"
+  import idlLending2 from "/src/assets/contracts/Solana/LendingProtocol2.json"
+  import { useAnchorWallet } from "./useAnchorWallet"
   import * as anchor from "@anchor-lang/core"
 
   const props = defineProps(['featured', 'container', 'logo', 'dark', 'colorName', 'connectButton', 'colorHexValue'])
   
+  const anchorWallet = useAnchorWallet()
   const { publicKey, wallet, disconnect } = useWallet()
   const { featured, container, logo, dark } = toRefs(props)
 
@@ -118,6 +125,8 @@
 
   onMounted(async() =>
   {
+    syncAnchorProviders(anchorWallet.value)
+
     if(publicKey.value == null || publicKey.value.toBase58() == SYSTEM_PROGRAM_ADDRESS_STRING)
     {
       connectedWallet.isChatAccountReady = false
@@ -219,6 +228,8 @@
 
   watch(publicKey, async() =>
   {
+    syncAnchorProviders(anchorWallet.value)
+
     //Price accounts are by Wallet public keys, not by account indexes
     if(lendingUserTempPriceAccountWatcherId != undefined)
     {
@@ -551,6 +562,7 @@
 
   function handleDisconnect()
   {
+    syncAnchorProviders(undefined)
     connectedWallet.publicKey = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
     connectedWallet.addressString = SYSTEM_PROGRAM_ADDRESS_STRING
     connectedWallet.isConnected = false
@@ -563,11 +575,13 @@
     copied: addressCopied,
     isSupported: canCopy,
   } = useClipboard()
+
   const copyAddress = () =>
     publicKeyBase58.value && copy(publicKeyBase58.value)
 
-  // Define the bindings given to scoped slots.
-  const scope = {
+  //Define the bindings given to scoped slots.
+  const scope =
+  {
     featured,
     container,
     logo,
@@ -584,6 +598,37 @@
     closeDropdown,
     copyAddress,
     disconnect,
+  }
+
+  function syncAnchorProviders(anchorWallet: AnchorWallet | undefined)
+  {
+    const lendingWs = anchorPrograms.lending
+    if(!lendingWs)
+      return
+
+    const connection = lendingWs.connection?.value ?? lendingWs.connection
+    if(!connection)
+      return
+
+    if(!anchorWallet)
+    {
+      lendingWs.provider = undefined
+      lendingWs.lendingProgram = undefined
+      return
+    }
+
+    const provider = markRaw(
+      new AnchorProvider(connection, anchorWallet, {
+        preflightCommitment: "processed",
+        commitment: "confirmed"
+      })
+    )
+
+    const contractVersion = Number(localStorage.getItem("ContractSelectLending") || "1")
+    const idlToUse = (contractVersion == 0 ? idlLending1 : idlLending2) as Idl
+
+    lendingWs.provider = provider
+    lendingWs.lendingProgram = markRaw(new Program(idlToUse, provider))
   }
 </script>
 

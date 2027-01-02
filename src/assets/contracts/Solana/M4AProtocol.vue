@@ -1,5 +1,4 @@
 <script lang="ts">
-  import {  PublicKey } from "@solana/web3.js"
   import { countryNameArray, countryStateNameArray } from '/src/components/mapclaims/arrays/CountryStateArrays.ts'
   import { submitterAccounts,
     submitterHashMap,
@@ -483,7 +482,7 @@
     }
   }
 
-  export function getProcessorAccount(processorAddress: PublicKey)
+  export function getProcessorAccount(processorAddress: anchor.web3.PublicKey)
   {
     if(processorHashMap.map)
       return processorHashMap.map.get(processorAddress.toString())
@@ -973,7 +972,7 @@
     }
   }
 
-  export function isClaimSubmitted(submitterAddress: PublicKey)
+  export function isClaimSubmitted(submitterAddress: anchor.web3.PublicKey)
   {
     if(claimHashMap.map)
     {
@@ -987,7 +986,7 @@
       return false
   }
 
-  export function getClaim(submitterAddress: PublicKey | string)
+  export function getClaim(submitterAddress: anchor.web3.PublicKey | string)
   {
     if(typeof(submitterAddress) === "string")
     {
@@ -1625,7 +1624,7 @@
     }
   }
 
-  export function getProcessedClaim(submitterAddress: PublicKey | string, processorCountIndex: anchor.BN)
+  export function getProcessedClaim(submitterAddress: anchor.web3.PublicKey | string, processorCountIndex: anchor.BN)
   {
     if(typeof(submitterAddress) === "string")
     {
@@ -1993,9 +1992,9 @@
     return m4aProtocolPDA
   }
 
-  export function getM4ATokenFeePDA(tokenMintAddress: PublicKey)
+  export function getM4ATokenFeePDA(tokenMintAddress: anchor.web3.PublicKey)
   {
-    const [m4aTokenFeePDA] = PublicKey.findProgramAddressSync(
+    const [m4aTokenFeePDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("feeTokenEntry"),
         tokenMintAddress.toBuffer()
@@ -2137,7 +2136,7 @@
     return insuranceCompanyStatsPDA
   }
 
-  export function getClaimPDA(submitterAddress: PublicKey)
+  export function getClaimPDA(submitterAddress: anchor.web3.PublicKey)
   {
     const [claimPDA] = anchor.web3.PublicKey.findProgramAddressSync
     (
@@ -2150,11 +2149,11 @@
     return claimPDA
   }
 
-  export function getSubmitterAccountPDA(submitterAddress: PublicKey | string )
+  export function getSubmitterAccountPDA(submitterAddress: anchor.web3.PublicKey | string )
   {
     if(typeof(submitterAddress) === "string")
     {
-      const publicKey = new PublicKey(submitterAddress)
+      const publicKey = new anchor.web3.PublicKey(submitterAddress)
       const [submitterAccountPDA] = anchor.web3.PublicKey.findProgramAddressSync
       (
         [
@@ -2179,11 +2178,11 @@
     }
   }
 
-  export function getPatientAccountPDA(submitterAddress: PublicKey | string, index: number)
+  export function getPatientAccountPDA(submitterAddress: anchor.web3.PublicKey | string, index: number)
   {
     if(typeof(submitterAddress) === "string")
     {
-      const publicKey = new PublicKey(submitterAddress)
+      const publicKey = new anchor.web3.PublicKey(submitterAddress)
       const [patientAccountPDA] = anchor.web3.PublicKey.findProgramAddressSync
       (
         [
@@ -2210,11 +2209,11 @@
     }
   }
 
-  export function getProcessorAccountPDA(processorAddress: PublicKey | string )
+  export function getProcessorAccountPDA(processorAddress: anchor.web3.PublicKey | string )
   {
     if(typeof(processorAddress) === "string")
     {
-      const publicKey = new PublicKey(processorAddress)
+      const publicKey = new anchor.web3.PublicKey(processorAddress)
       const [processorAccountPDA] = anchor.web3.PublicKey.findProgramAddressSync
       (
         [
@@ -2239,7 +2238,7 @@
     }
   }
 
-  export function getProcessedClaimPDA(processorAddress: PublicKey, processedClaimIndex: number)
+  export function getProcessedClaimPDA(processorAddress: anchor.web3.PublicKey, processedClaimIndex: number)
   {
     const [processedClaimPDA] = anchor.web3.PublicKey.findProgramAddressSync
     (
@@ -2301,11 +2300,11 @@
     return insuranceCompanyPDA
   }
 
-  export function getPatientRecordPDA(submitterAddress: PublicKey | string, patientIndex: number, recordIndex: number)
+  export function getPatientRecordPDA(submitterAddress: anchor.web3.PublicKey | string, patientIndex: number, recordIndex: number)
   {
     if(typeof(submitterAddress) === "string")
     {
-      const publicKey = new PublicKey(submitterAddress)
+      const publicKey = new anchor.web3.PublicKey(submitterAddress)
       const [patientRecordPDA] = anchor.web3.PublicKey.findProgramAddressSync
       (
         [

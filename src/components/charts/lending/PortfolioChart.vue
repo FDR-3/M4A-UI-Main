@@ -241,7 +241,7 @@
             </div>
             <span 
               class="legendLabel" 
-              :class="{'hiddenLabel': legenHiddenArray[index] }"
+              :class="{'hiddenLabel': legenHiddenArray[Number(index)] }"
             >
               <ion-label color="dark" style="margin-left: -6px; letter-spacing: -1px">{{ dataset.label }}</ion-label>
             </span>
@@ -280,7 +280,7 @@
             </div>
             <span 
               class="legendLabel" 
-              :class="{'hiddenLabel': legenHiddenArray[index] }"
+              :class="{'hiddenLabel': legenHiddenArray[Number(index)] }"
             >
               <ion-label color="dark" style="margin-left: -6px; letter-spacing: -1px">{{ dataset.label }}</ion-label>
             </span>
@@ -290,9 +290,9 @@
         <div class="flexCenterRow tinyMarginTop" style="gap: 10px">
           <div 
           v-for="(dataset, index) in amountChartData?.datasets.slice(5, 9)" 
-          :key="index + 5" 
+          :key="Number(index)+5" 
           class="legendItem"
-          @click="toggleDataset(index+5, chartRef, legenHiddenArray)"
+          @click="toggleDataset(Number(index)+5, chartRef, legenHiddenArray)"
           >
             <div 
               class="swatch" 
@@ -301,7 +301,7 @@
         
             <span 
               class="legendLabel" 
-              :class="{'hiddenLabel': legenHiddenArray[index+5] }"
+              :class="{'hiddenLabel': legenHiddenArray[Number(index)+5] }"
             >
               <ion-label color="dark" style="margin-left: -6px; letter-spacing: -1px">{{ dataset.label }}</ion-label>
             </span>
@@ -311,9 +311,9 @@
         <div class="flexCenterRow tinyMarginTop" style="gap: 10px">
           <div 
           v-for="(dataset, index) in amountChartData?.datasets.slice(9)" 
-          :key="index + 9" 
+          :key="Number(index)+9" 
           class="legendItem"
-          @click="toggleDataset(index+9, chartRef, legenHiddenArray)"
+          @click="toggleDataset(Number(index)+9, chartRef, legenHiddenArray)"
           >  
             <div 
               class="swatch" 
@@ -321,7 +321,7 @@
             </div>
             <span 
               class="legendLabel" 
-              :class="{'hiddenLabel': legenHiddenArray[index+9] }"
+              :class="{'hiddenLabel': legenHiddenArray[Number(index)+9] }"
             >
               <ion-label color="dark" style="margin-left: -6px; letter-spacing: -1px">{{ dataset.label }}</ion-label>
             </span>
@@ -354,7 +354,7 @@
             </div>
             <span 
               class="legendLabel" 
-              :class="{'hiddenLabel': legenHiddenArray[index] }"
+              :class="{'hiddenLabel': legenHiddenArray[Number(index)] }"
             >
               <ion-label color="dark" style="margin-left: -6px; letter-spacing: -1px">{{ dataset.label }}</ion-label>
             </span>
@@ -399,7 +399,7 @@
               </div>
               <span 
                 class="legendLabel" 
-                :class="{'hiddenLabel': legenHiddenArray[index] }"
+                :class="{'hiddenLabel': legenHiddenArray[Number(index)] }"
               >
                 <ion-label color="dark" style="margin-left: -6px; letter-spacing: -1px">{{ dataset.label }}</ion-label>
               </span>
@@ -556,8 +556,8 @@
     "Repaid",
     "Liquidated",
     "Collected SubMarket Fees",
-    "Collected Solvency Fees",
-    "Collected Liquidation Fees"
+    "Collected Liquidation Fees",
+    "Collected Solvency Fees"
   ]
 
   onMounted(() =>

@@ -10,6 +10,13 @@ import {
 const STORAGE_KEY = "m4a_wallet_name"
 const SOLANA_CHAIN = "solana:mainnet"
 
+export enum WalletReadyState
+{
+  Installed = "Installed",
+  Loadable = "Loadable",
+  NotDetected = "NotDetected"
+}
+
 export interface InHouseWalletAdapter
 {
   name: string
@@ -17,18 +24,11 @@ export interface InHouseWalletAdapter
   readyState: WalletReadyState
   rawWallet: Wallet
   accounts: readonly WalletAccount[]
-  connect: () => Promise<WalletAccount | null>
+  connect: (options?: { silent?: boolean }) => Promise<WalletAccount | null>
   disconnect: () => Promise<void>
   signTransaction?: <T extends Transaction | VersionedTransaction>(tx: T) => Promise<T>
   signAllTransactions?: <T extends Transaction | VersionedTransaction>(txs: T[]) => Promise<T[]>
   signMessage?: (message: Uint8Array) => Promise<Uint8Array>
-}
-
-export enum WalletReadyState
-{
-  Installed = "Installed",
-  Loadable = "Loadable",
-  NotDetected = "NotDetected"
 }
 
 const adapters = shallowRef<InHouseWalletAdapter[]>([])
@@ -41,6 +41,8 @@ const connecting = ref(false)
 
 var initialized = false
 var manualDisconnect = false
+var autoConnectAttempted = false
+var autoConnectInFlight = false
 var unsubEvents: (() => void) | null = null
 
 function hasSolanaFeature(wallet: Wallet, feature: string): boolean
@@ -57,12 +59,12 @@ function toAdapter(wallet: Wallet): InHouseWalletAdapter
   const adapter: InHouseWalletAdapter =
   {
     name: wallet.name,
-    icon: wallet.icon,
+    icon: wallet.icon && wallet.icon.trim().length > 0 ? wallet.icon : undefined,
     readyState: WalletReadyState.Installed,
     rawWallet: wallet,
     accounts: wallet.accounts,
 
-    async connect()
+    async connect(options?: { silent?: boolean })
     {
       const connectFeature = wallet.features["standard:connect"] as
         | { connect: (input?: { silent?: boolean }) => Promise<{ accounts: readonly WalletAccount[] }> }
@@ -70,12 +72,17 @@ function toAdapter(wallet: Wallet): InHouseWalletAdapter
       if(!connectFeature)
         throw new Error(`${wallet.name} does not support standard:connect`)
 
-      const res = await connectFeature.connect()
+      const res = await connectFeature.connect(options?.silent ? { silent: true } : undefined)
       const account = res.accounts[0] ?? wallet.accounts[0] ?? null
       adapter.accounts = res.accounts
-      activeAccount.value = account
-      connected.value = Boolean(account)
-      subscribeEvents(wallet)
+
+      if(selectedName.value === wallet.name || !selectedName.value)
+      {
+        activeAccount.value = account
+        connected.value = Boolean(account)
+        if(account)
+          subscribeEvents(wallet)
+      }
       return account
     },
 
@@ -92,6 +99,7 @@ function toAdapter(wallet: Wallet): InHouseWalletAdapter
         unsubEvents()
         unsubEvents = null
       }
+      adapter.accounts = []
       activeAccount.value = null
       connected.value = false
     }
@@ -230,11 +238,27 @@ function syncWallets()
   if(!manualDisconnect && selectedName.value && !activeAccount.value)
   {
     const match = adapters.value.find((a) => a.name === selectedName.value)
-    if(match && match.rawWallet.accounts.length > 0)
+    if(match)
     {
-      activeAccount.value = match.rawWallet.accounts[0]
-      connected.value = true
-      subscribeEvents(match.rawWallet)
+      if(match.rawWallet.accounts.length > 0)
+      {
+        activeAccount.value = match.rawWallet.accounts[0]
+        connected.value = true
+        subscribeEvents(match.rawWallet)
+      }
+      else if(!autoConnectAttempted && !autoConnectInFlight)
+      {
+        autoConnectAttempted = true
+        autoConnectInFlight = true
+        connecting.value = true
+        match.connect({ silent: true })
+          .catch(() => {})
+          .finally(() =>
+          {
+            autoConnectInFlight = false
+            connecting.value = false
+          })
+      }
     }
   }
 }
@@ -276,42 +300,61 @@ export function useWallet()
   })
 
   async function select(name: string | null)
-{
-  manualDisconnect = false
-
-  if(unsubEvents)
   {
-    unsubEvents()
-    unsubEvents = null
-  }
+    manualDisconnect = false
+    autoConnectAttempted = false
 
-  //Clear previous wallet's account/connection state until the new wallet connects
-  if(name !== selectedName.value)
-  {
-    activeAccount.value = null
-    connected.value = false
-  }
+    if(unsubEvents)
+    {
+      unsubEvents()
+      unsubEvents = null
+    }
 
-  selectedName.value = name
-  if(typeof localStorage !== "undefined")
-  {
-    if(name)
-      localStorage.setItem(STORAGE_KEY, name)
-    else
-      localStorage.removeItem(STORAGE_KEY)
+    // Clear previous wallet's account/connection state until the new wallet connects
+    if(name !== selectedName.value)
+    {
+      activeAccount.value = null
+      connected.value = false
+    }
+
+    selectedName.value = name
+    if(typeof localStorage !== "undefined")
+    {
+      if(name)
+        localStorage.setItem(STORAGE_KEY, name)
+      else
+        localStorage.removeItem(STORAGE_KEY)
+    }
   }
-}
 
   async function connect()
   {
-    if(!wallet.value)
+    const targetWallet = wallet.value
+    if(!targetWallet)
       return
 
     manualDisconnect = false
+    autoConnectAttempted = false
     connecting.value = true
+    connected.value = false
+    activeAccount.value = null
+
     try
     {
-      await wallet.value.connect()
+      const account = await targetWallet.connect()
+      if(selectedName.value === targetWallet.name)
+      {
+        activeAccount.value = account
+        connected.value = Boolean(account)
+      }
+    }
+    catch
+    {
+      if(selectedName.value === targetWallet.name)
+      {
+        activeAccount.value = null
+        connected.value = false
+      }
     }
     finally
     {
@@ -322,6 +365,7 @@ export function useWallet()
   async function disconnect()
   {
     manualDisconnect = true
+    autoConnectAttempted = false
 
     if(wallet.value)
       await wallet.value.disconnect()

@@ -84,10 +84,10 @@
   var lendingContractText = ref("")
   var m4aContractText = ref("")
 
-  const chatContracts = ["Version 1 (BETA)"/*, "Version 2"*/]
-  const alertContracts = ["Version 1 (BETA)"/*, "Version 2"*/]
-  const lendingContracts = ["Version 1 (BETA)", "Version 1.1 (BETA)"]
-  const m4aContracts = ["Version 1 (SC BETA)"/*, "Version 2"*/]
+  const chatContracts = ["Version 1.0 (BETA)"/*, "Version 2"*/]
+  const alertContracts = ["Version 1.0 (BETA)"/*, "Version 2"*/]
+  const lendingContracts = ["Version 1.0 (BETA)", "Version 1.1 (BETA)"]
+  const m4aContracts = ["Version 1.0 (SC BETA)"/*, "Version 2"*/]
 
   var selectedChatContractIndex: number
   var selectedAlertContractIndex: number
@@ -97,16 +97,16 @@
   onMounted(async() =>
   {
     selectedChatContractIndex = parseInt(localStorage.getItem("ContractSelectChat") || "0")
-    localStorage.setItem("ContractSelectChat", selectedChatContractIndex.toString())//Set value in local storage incase it isn't already
+    //localStorage.setItem("ContractSelectChat", selectedChatContractIndex.toString())//Set value in local storage incase it isn't already
 
     selectedAlertContractIndex = parseInt(localStorage.getItem("ContractSelectAlert") || "0")
-    localStorage.setItem("ContractSelectAlert", selectedAlertContractIndex.toString())//Set value in local storage incase it isn't already
+    //localStorage.setItem("ContractSelectAlert", selectedAlertContractIndex.toString())//Set value in local storage incase it isn't already
 
-    selectedLendingContractIndex = parseInt(localStorage.getItem("ContractSelectLending") || "0")
-    localStorage.setItem("ContractSelectLending", selectedLendingContractIndex.toString())//Set value in local storage incase it isn't already
+    selectedLendingContractIndex = parseInt(localStorage.getItem("ContractSelectLending") || "1")
+    //localStorage.setItem("ContractSelectLending", selectedLendingContractIndex.toString())//Set value in local storage incase it isn't already
 
     selectedM4AContractIndex = parseInt(localStorage.getItem("ContractSelectM4A") || "0")
-    localStorage.setItem("ContractSelectM4A", selectedM4AContractIndex.toString())//Set value in local storage incase it isn't already
+    //localStorage.setItem("ContractSelectM4A", selectedM4AContractIndex.toString())//Set value in local storage incase it isn't already
 
     chatContractText.value = chatContracts[selectedChatContractIndex]
     alertContractText.value = alertContracts[selectedAlertContractIndex]

@@ -1,7 +1,7 @@
 <script lang="ts">
+  import * as anchor from "@anchor-lang/core"
   import { computed } from "vue"
-  import { useAnchorWallet } from '/src/components/navbar/SolanaWalletButton/WalletButton.vue'
-  import { Connection, clusterApiUrl } from "@solana/web3.js"
+  import { useAnchorWallet } from '/src/components/navbar/SolanaWalletButton/useAnchorWallet.ts'
   import { AnchorProvider, Program } from "@anchor-lang/core"
   import idl1 from "/src/assets/contracts/Solana/AlertProtocol.json"
   //import idl2 from "/src/assets/contracts/Solana/AlertProtocol2.json"
@@ -23,7 +23,7 @@
     //connection = new Connection("https://api.devnet.solana.com"/*Interchangeable with "clusterApiUrl("devnet")"*/, preflightCommitment)
     
     //It isn't neccessary to run the alert protocol against mainnet. This saves on requests just using devnet and no RPC provider since this contract is just for triggering alerts.
-    connection = new Connection("https://m4a.io/DevNetProxy", preflightCommitment)
+    connection = new anchor.web3.Connection("https://m4a.io/DevNetProxy", preflightCommitment)
     /*if(isProduction())
       connection = new Connection("https://m4a.io/DevNetProxy", preflightCommitment)
     else

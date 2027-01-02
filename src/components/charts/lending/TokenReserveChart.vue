@@ -41,7 +41,7 @@
             </div>
             <span 
               class="legendLabel" 
-              :class="{'hiddenLabel': legenHiddenArray[index] }"
+              :class="{'hiddenLabel': legenHiddenArray[Number(index)] }"
             >
               <ion-label color="dark" style="margin-left: -6px; letter-spacing: -1px">{{ dataset.label }}</ion-label>
             </span>
@@ -81,7 +81,7 @@
             </div>
             <span 
               class="legendLabel" 
-              :class="{'hiddenLabel': legenHiddenArray[index] }"
+              :class="{'hiddenLabel': legenHiddenArray[Number(index)] }"
             >
               <ion-label color="dark" style="margin-left: -6px; letter-spacing: -1px">{{ dataset.label }}</ion-label>
             </span>
@@ -121,7 +121,7 @@
             </div>
             <span 
               class="legendLabel" 
-              :class="{'hiddenLabel': legenHiddenArray[index] }"
+              :class="{'hiddenLabel': legenHiddenArray[Number(index)] }"
             >
               <ion-label color="dark" style="margin-left: -6px; letter-spacing: -1px">{{ dataset.label }}</ion-label>
             </span>
@@ -262,20 +262,33 @@
   {
     setChartData() //Updating chart hash map so that the last value is already valid for when the user switches
 
-    //valueChartData = valueChartDataHashMap.get(chartSelect.value) //Setting the whole chart can cause it to re-render every time the price changes in some cases. Specifically seems like right after watching a video in full screen on the website and then looking at the Treasury, or atleast that's what I did, lol.
+    //valueChartData = valueChartDataHashMap.get(chartSelect.value) //Setting the whole chart can cause it to re-render every time the price changes in some cases.
+    //Specifically seems like right after watching a video in full screen on the website and then looking at the Treasury, or atleast that's what I did, lol.
     //It also interrupts the screen when you are holding your mouse over a chart value
-    if(valueChartData?.datasets?.[0])
+
+    const newDate = new Date()
+    const currentYear = newDate.getFullYear()
+
+    //Only update last values if selected chart is "All" or current year.
+    if(chartSelect.value === "All" || chartSelect.value === currentYear.toString())
     {
-      valueChartData.datasets[0].data[valueChartData.datasets[0].data.length-1] = props.depositedValue
-      if(previousMonthDataMissing && valueChartData.datasets[0].data[valueChartData.datasets[0].data.length-2]) //Set the previous month with the current value if it was missing
-        valueChartData.datasets[0].data[valueChartData.datasets[0].data.length-2] = props.depositedValue
-      
-    }
-    if(valueChartData?.datasets?.[1])
-    {
-      valueChartData.datasets[1].data[valueChartData.datasets[1].data.length-1] = props.borrowedValue
-      if(previousMonthDataMissing && valueChartData.datasets[1].data[valueChartData.datasets[1].data.length-2]) //Set the previous month with the current value if it was missing
-        valueChartData.datasets[1].data[valueChartData.datasets[1].data.length-2] = props.borrowedValue
+      if(valueChartData?.datasets?.[0])
+      {
+        valueChartData.datasets[0].data[valueChartData.datasets[0].data.length-1] = props.depositedValue
+
+        //Set the previous month with the current value if it was missing
+        if(previousMonthDataMissing && valueChartData.datasets[0].data[valueChartData.datasets[0].data.length-2])
+          valueChartData.datasets[0].data[valueChartData.datasets[0].data.length-2] = props.depositedValue
+        
+      }
+      if(valueChartData?.datasets?.[1])
+      {
+        valueChartData.datasets[1].data[valueChartData.datasets[1].data.length-1] = props.borrowedValue
+
+        //Set the previous month with the current value if it was missing
+        if(previousMonthDataMissing && valueChartData.datasets[1].data[valueChartData.datasets[1].data.length-2])
+          valueChartData.datasets[1].data[valueChartData.datasets[1].data.length-2] = props.borrowedValue
+      }
     }
   }))
 

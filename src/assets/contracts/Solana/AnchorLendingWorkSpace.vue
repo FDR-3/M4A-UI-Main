@@ -1,7 +1,7 @@
 <script lang="ts">
+  import * as anchor from "@anchor-lang/core"
   import { computed, shallowRef, ref } from "vue"
-  import { useAnchorWallet } from '/src/components/navbar/SolanaWalletButton/WalletButton.vue'
-  import { Connection, clusterApiUrl } from "@solana/web3.js"
+  import { useAnchorWallet } from '/src/components/navbar/SolanaWalletButton/useAnchorWallet.ts'
   import { AnchorProvider, Program } from "@anchor-lang/core"
   import idl1 from "/src/assets/contracts/Solana/LendingProtocol.json"
   import idl2 from "/src/assets/contracts/Solana/LendingProtocol2.json"
@@ -30,11 +30,11 @@
     rpcUrl.value = DEV_MODE ? "https://api.testnet.solana.com" : "https://m4a.io/MainNetProxy"
 
 
-  const connection = shallowRef(new Connection(rpcUrl.value, preflightCommitment))
+  const connection = shallowRef(new anchor.web3.Connection(rpcUrl.value, preflightCommitment))
   export const updateRpcEndpoint = (newUrl: string) =>
   {
     rpcUrl.value = newUrl
-    connection.value = new Connection(newUrl, preflightCommitment)
+    connection.value = new anchor.web3.Connection(newUrl, preflightCommitment)
   }
 
   export const initLendingWorkspace = (contractVersion: number) =>

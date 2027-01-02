@@ -1,6 +1,5 @@
 <script lang="ts">
   import * as anchor from "@anchor-lang/core"
-  import { PublicKey } from "@solana/web3.js"
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { sleep, MAX_RETRY_FETCH, RETRY_TIME_OUT, RETRY_MESSAGE, ERROR_429 } from '/src/assets/helperFunctions/sleep.ts'
 
@@ -84,7 +83,7 @@
 
   export function getDeadMansBreakPDA()
   {
-    const [deadMansBreakPDA] = PublicKey.findProgramAddressSync(
+    const [deadMansBreakPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("deadMansBreakAlert")
       ],
@@ -95,7 +94,7 @@
 
   export function getSiteUpdateAlertPDA()
   {
-    const [siteUpdateAlertPDA] = PublicKey.findProgramAddressSync(
+    const [siteUpdateAlertPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("siteUpdateAlert")
       ],

@@ -327,10 +327,13 @@ export function setChartOptions(responsive: boolean, chartTextColor: string, dol
   }
 }
 
-export function toggleDataset(index: number, chartInstance: any, legenHiddenArray: boolean[])
+export function toggleDataset(index: string | number, chartInstance: any, legenHiddenArray: boolean[])
 {
   if(!chartInstance)
     return
+
+  if(typeof index === 'string')
+    index = Number(index)
 
   const chart = chartInstance.chart
   if(chart)

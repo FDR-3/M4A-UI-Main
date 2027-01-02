@@ -1,6 +1,5 @@
 <script lang="ts">
   import * as anchor from "@anchor-lang/core"
-  import { Account, PublicKey } from "@solana/web3.js"
   import { countryNameArray, 
     countryStateNameArray,
     countryStateCoordinatesArray } from '/src/components/mapclaims/arrays/CountryStateArrays.ts'
@@ -241,7 +240,7 @@
     }
   }
 
-  export function getUserCustomNameFlag(userAddress: string | PublicKey)
+  export function getUserCustomNameFlag(userAddress: string | anchor.web3.PublicKey)
   {
     if (typeof userAddress === "string") 
     {
@@ -281,7 +280,7 @@
     }
   }
 
-  export function getUserDisplayName(userAddress: string | PublicKey)
+  export function getUserDisplayName(userAddress: string | anchor.web3.PublicKey)
   {
     if (typeof userAddress === "string") 
     {
@@ -331,7 +330,7 @@
     }
   }
 
-  export function getCustomOrTrimmedUserDisplayName(userAddress: string | PublicKey, limitCharacters = false)
+  export function getCustomOrTrimmedUserDisplayName(userAddress: string | anchor.web3.PublicKey, limitCharacters = false)
   {
     if (typeof userAddress === "string") 
     {
@@ -991,7 +990,7 @@
 
   export function getChatProtocolPDA()
   {
-    const [chatProtocolPDA] = PublicKey.findProgramAddressSync(
+    const [chatProtocolPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("chatProtocol")
       ],
@@ -1000,9 +999,9 @@
     return chatProtocolPDA
   }
 
-  export function getChatTokenFeePDA(tokenMintAddress: PublicKey)
+  export function getChatTokenFeePDA(tokenMintAddress: anchor.web3.PublicKey)
   {
-    const [chatTokenFeePDA] = PublicKey.findProgramAddressSync(
+    const [chatTokenFeePDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("feeTokenEntry"),
         tokenMintAddress.toBuffer()
@@ -1014,7 +1013,7 @@
 
   export function getM4AChatPDA()
   {
-    const [m4aChatPDA] = PublicKey.findProgramAddressSync(
+    const [m4aChatPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("m4aChat")
       ],
@@ -1025,7 +1024,7 @@
 
   export function getPLIChatPDA()
   {
-    const [pliChatPDA] = PublicKey.findProgramAddressSync(
+    const [pliChatPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("pliChat")
       ],
@@ -1036,7 +1035,7 @@
 
   export function getAboutChatPDA()
   {
-    const [aboutChatPDA] = PublicKey.findProgramAddressSync(
+    const [aboutChatPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("aboutChat")
       ],
@@ -1047,7 +1046,7 @@
 
   export function getLOChatPDA()
   {
-    const [loChatPDA] = PublicKey.findProgramAddressSync(
+    const [loChatPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("loChat")
       ],
@@ -1058,7 +1057,7 @@
   
   export function getChatAccountStatsPDA()
   {
-    const [chatAccountStatsPDA] = PublicKey.findProgramAddressSync(
+    const [chatAccountStatsPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("chatAccountStats")
       ],
@@ -1069,7 +1068,7 @@
 
   export function getCommentSectionStatsPDA()
   {
-    const [commentSectionStatsPDA] = PublicKey.findProgramAddressSync(
+    const [commentSectionStatsPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("commentSectionStats")
       ],
@@ -1080,7 +1079,7 @@
 
   export function getPostVoteStatsPDA()
   {
-    const [postVoteStatsPDA] = PublicKey.findProgramAddressSync(
+    const [postVoteStatsPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("postVoteStats")
       ],
@@ -1089,12 +1088,12 @@
     return postVoteStatsPDA
   }
 
-  export function getChatAccountPDA(userAddress: PublicKey | string)
+  export function getChatAccountPDA(userAddress: anchor.web3.PublicKey | string)
   {
     if(typeof(userAddress) === "string")
     {
-      const publicKey = new PublicKey(userAddress)
-      const [chatAccountPDA] = PublicKey.findProgramAddressSync(
+      const publicKey = new anchor.web3.PublicKey(userAddress)
+      const [chatAccountPDA] = anchor.web3.PublicKey.findProgramAddressSync(
         [
           new TextEncoder().encode("chatAccount"),
           publicKey.toBuffer()
@@ -1105,7 +1104,7 @@
     }
     else
     {
-      const [chatAccountPDA] = PublicKey.findProgramAddressSync(
+      const [chatAccountPDA] = anchor.web3.PublicKey.findProgramAddressSync(
         [
           new TextEncoder().encode("chatAccount"),
           userAddress.toBuffer()
@@ -1118,7 +1117,7 @@
 
   export function getCustomUserNameStatsPDA()
   {
-    const [customUserNameStatsPDA] = PublicKey.findProgramAddressSync(
+    const [customUserNameStatsPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("customUserNameStats")
       ],
@@ -1129,7 +1128,7 @@
 
   export function getPollStatsPDA()
   {
-    const [pollStatsPDA] = PublicKey.findProgramAddressSync(
+    const [pollStatsPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("pollStats")
       ],
@@ -1140,7 +1139,7 @@
 
   export function getPollVoteStatsPDA()
   {
-    const [pollVoteStatsPDA] = PublicKey.findProgramAddressSync(
+    const [pollVoteStatsPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("pollVoteStats")
       ],
@@ -1178,9 +1177,9 @@
     return pollOptionPDA
   }
 
-  export function getM4ACommentPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: PublicKey)
+  export function getM4ACommentPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: anchor.web3.PublicKey)
   {
-    const [m4aCommentPDA] = PublicKey.findProgramAddressSync(
+    const [m4aCommentPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("m4aComment"),
         new TextEncoder().encode(commentSectionNamePrefix),
@@ -1193,9 +1192,9 @@
     return m4aCommentPDA
   }
 
-  export function getM4AReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: PublicKey)
+  export function getM4AReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: anchor.web3.PublicKey)
   {
-    const [m4aReplyPDA] = PublicKey.findProgramAddressSync(
+    const [m4aReplyPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("m4aReply"),
         new TextEncoder().encode(commentSectionNamePrefix),
@@ -1208,9 +1207,9 @@
     return m4aReplyPDA
   }
 
-  export function getM4ALv3ReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: PublicKey)
+  export function getM4ALv3ReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: anchor.web3.PublicKey)
   {
-    const [m4aLv3ReplyPDA] = PublicKey.findProgramAddressSync(
+    const [m4aLv3ReplyPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("m4aLv3Reply"),
         new TextEncoder().encode(commentSectionNamePrefix),
@@ -1223,9 +1222,9 @@
     return m4aLv3ReplyPDA
   }
 
-  export function getM4ALv4ReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: PublicKey)
+  export function getM4ALv4ReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: anchor.web3.PublicKey)
   {
-    const [m4aLv4ReplyPDA] = PublicKey.findProgramAddressSync(
+    const [m4aLv4ReplyPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("m4aLv4Reply"),
         new TextEncoder().encode(commentSectionNamePrefix),
@@ -1238,9 +1237,9 @@
     return m4aLv4ReplyPDA
   }
 
-  export function getPLICommentPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: PublicKey)
+  export function getPLICommentPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: anchor.web3.PublicKey)
   {
-    const [pliCommentPDA] = PublicKey.findProgramAddressSync(
+    const [pliCommentPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("pliComment"),
         new TextEncoder().encode(commentSectionNamePrefix),
@@ -1253,9 +1252,9 @@
     return pliCommentPDA
   }
 
-  export function getPLIReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: PublicKey)
+  export function getPLIReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: anchor.web3.PublicKey)
   {
-    const [pliReplyPDA] = PublicKey.findProgramAddressSync(
+    const [pliReplyPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("pliReply"),
         new TextEncoder().encode(commentSectionNamePrefix),
@@ -1268,9 +1267,9 @@
     return pliReplyPDA
   }
 
-  export function getPLILv3ReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: PublicKey)
+  export function getPLILv3ReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: anchor.web3.PublicKey)
   {
-    const [pliLv3ReplyPDA] = PublicKey.findProgramAddressSync(
+    const [pliLv3ReplyPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("pliLv3Reply"),
         new TextEncoder().encode(commentSectionNamePrefix),
@@ -1283,9 +1282,9 @@
     return pliLv3ReplyPDA
   }
 
-  export function getPLILv4ReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: PublicKey)
+  export function getPLILv4ReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: anchor.web3.PublicKey)
   {
-    const [pliLv4ReplyPDA] = PublicKey.findProgramAddressSync(
+    const [pliLv4ReplyPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("pliLv4Reply"),
         new TextEncoder().encode(commentSectionNamePrefix),
@@ -1298,9 +1297,9 @@
     return pliLv4ReplyPDA
   }
 
-  export function getAboutCommentPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: PublicKey)
+  export function getAboutCommentPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: anchor.web3.PublicKey)
   {
-    const [aboutCommentPDA] = PublicKey.findProgramAddressSync(
+    const [aboutCommentPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("aboutComment"),
         new TextEncoder().encode(commentSectionNamePrefix),
@@ -1313,9 +1312,9 @@
     return aboutCommentPDA
   }
 
-  export function getAboutReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: PublicKey)
+  export function getAboutReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: anchor.web3.PublicKey)
   {
-    const [aboutReplyPDA] = PublicKey.findProgramAddressSync(
+    const [aboutReplyPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("aboutReply"),
         new TextEncoder().encode(commentSectionNamePrefix),
@@ -1328,9 +1327,9 @@
     return aboutReplyPDA
   }
 
-  export function getAboutLv3ReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: PublicKey)
+  export function getAboutLv3ReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: anchor.web3.PublicKey)
   {
-    const [aboutLv3ReplyPDA] = PublicKey.findProgramAddressSync(
+    const [aboutLv3ReplyPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("aboutLv3Reply"),
         new TextEncoder().encode(commentSectionNamePrefix),
@@ -1343,9 +1342,9 @@
     return aboutLv3ReplyPDA
   }
 
-  export function getAboutLv4ReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: PublicKey)
+  export function getAboutLv4ReplyPDA(commentSectionNamePrefix: string, commentSectionName: string, chatAccountPostCountIndex: number, postOwnerAddress: anchor.web3.PublicKey)
   {
-    const [aboutLv4ReplyPDA] = PublicKey.findProgramAddressSync(
+    const [aboutLv4ReplyPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("aboutLv4Reply"),
         new TextEncoder().encode(commentSectionNamePrefix),
@@ -1360,7 +1359,7 @@
 
   export function getIdeaStatsPDA()
   {
-    const [ideaStatsPDA] = PublicKey.findProgramAddressSync(
+    const [ideaStatsPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("ideaStats")
       ],
@@ -1371,7 +1370,7 @@
 
   export function getFEDStatsPDA()
   {
-    const [fedStatsPDA] = PublicKey.findProgramAddressSync(
+    const [fedStatsPDA] = anchor.web3.PublicKey.findProgramAddressSync(
       [
         new TextEncoder().encode("fedStats")
       ],

@@ -487,7 +487,7 @@
     }
 
     treasuryCryptoValue.value = treasuryValue
-    tvlContributionStableValue.value = tvlContributionValue
+    tvlContributionCryptoValue.value = tvlContributionValue
     amountHistoryHashMap.value = tempMap
     CryptoCurrencyTableData.value = unprocessedTableData
   }

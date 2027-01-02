@@ -3,7 +3,7 @@
     <div class="tableCard" :class="flipped">
       
       <div class="frontTable" ref="frontTableRef" :style="{display: display1stTable}">
-        <h2>Lending Protocol Testing On<br>🥳Mainnet🥳</h2>
+        <h2>Lending Protocol Testing V1.1 On<br>🥳Mainnet🥳</h2>
         <h1>Markets</h1>
     
         <ion-button @click="flipTable(); portfolioURLHelper+=1" color="dark" :disabled="flipping">Toggle Portfolios</ion-button>
@@ -14,7 +14,7 @@
       </div>
 
       <div class="backTable" ref="backTableRef" :style="{display: display2ndTable}">
-        <h2>Lending Protocol Testing On<br>🥳Mainnet🥳</h2>
+        <h2>Lending Protocol Testing V1.1 On<br>🥳Mainnet🥳</h2>
 
         <div class="flexCenterRow nMediumMarginTop">
           <div v-if="!isBrowingUsers" class="flexCenterRow">

@@ -31,7 +31,7 @@
             </div>
             <span 
               class="legendLabel" 
-              :class="{'hiddenLabel': legenHiddenArray[index] }"
+              :class="{'hiddenLabel': legenHiddenArray[Number(index)] }"
             >
               <ion-label color="dark" style="margin-left: -6px; letter-spacing: -1px">{{ dataset.label }}</ion-label>
             </span>
@@ -125,14 +125,22 @@
 
   watch(() => [props.currentTVL], (async() => 
   {
-    setChartData() //Updating chart hash map so that the last value is already valid for when the user switches
+    setChartData() //Updating chart hash map so that the last value is already valid for when the user switches from "All" to "2026" or what ever
 
-    //chartData = chartDataHashMap.get(chartSelect.value) //Setting the whole chart can cause it to re-render every time the price changes in some cases. Specifically seems like right after watching a video in full screen on the website and then looking at the Treasury, or atleast that's what I did, lol.
+    //chartData = chartDataHashMap.get(chartSelect.value) //Setting the whole chart can cause it to re-render every time the price changes in some cases.
+    //Specifically seems like right after watching a video in full screen on the website and then looking at the Treasury, or atleast that's what I did, lol.
     //It also interrupts the screen when you are holding your mouse over a chart value
-    if(chartData?.datasets?.[0])
+
+    const newDate = new Date()
+    const currentYear = newDate.getFullYear()
+
+    //Only update last value if selected chart is "All" or current year.
+    if(chartData?.datasets?.[0] && (chartSelect.value === "All" || chartSelect.value === currentYear.toString()))
     { 
       chartData.datasets[0].data[chartData.datasets[0].data.length-1] = props.currentTVL.replace(/,/g, '')
-      if(previousMonthDataMissing && chartData.datasets[0].data[chartData.datasets[0].data.length-2]) //Set the previous month with the current value if it was missing
+
+      //Set the previous month with the current value if it was missing
+      if(previousMonthDataMissing && chartData.datasets[0].data[chartData.datasets[0].data.length-2])
         chartData.datasets[0].data[chartData.datasets[0].data.length-2] = props.currentTVL.replace(/,/g, '')
     }
   }))

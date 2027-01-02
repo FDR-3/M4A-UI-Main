@@ -54,9 +54,6 @@ import '@ionic/vue/css/palettes/dark.class.css'
 import PrimeVue from "primevue/config"
 import ToastService from 'primevue/toastservice'
 import { Noir } from '/src/assets/styling/AuraNoir.vue'
-import "solana-wallets-vue/styles.css"
-import { initWallet } from "solana-wallets-vue"
-import SolanaWallets from "solana-wallets-vue"
 import { initM4AWorkspace, useM4AWorkspace } from '/src/assets/contracts/Solana/AnchorM4AWorkSpace.vue'
 import { initChatWorkspace, useChatWorkspace } from '/src/assets/contracts/Solana/AnchorChatWorkSpace.vue'
 import { initLendingWorkspace, useLendingWorkspace } from '/src/assets/contracts/Solana/AnchorLendingWorkSpace.vue'
@@ -65,17 +62,6 @@ import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
 import { Buffer } from 'buffer'
 
 globalThis.Buffer = Buffer
-
-const walletOptions = 
-{
-  wallets: 
-  [
-    
-  ],
-  autoConnect: true
-}
-
-initWallet(walletOptions)
 
 const selectedChatContractIndex = parseInt(localStorage.getItem("ContractSelectChat") || "0")
 const selectedAlertContractIndex = parseInt(localStorage.getItem("ContractSelectAlert") || "0")
@@ -116,7 +102,6 @@ app.use(PrimeVue,
 
 app.use(router)
 app.use(ToastService)
-app.use(SolanaWallets, walletOptions)
 
 router.isReady().then(() =>
 {

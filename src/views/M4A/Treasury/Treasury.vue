@@ -1,5 +1,5 @@
 <template>
-  <h2 class="nMediumLargeMarginBottom">Lending Protocol Testing On<br>🥳Mainnet🥳</h2>
+  <h2 class="nMediumLargeMarginBottom">Lending Protocol Testing V1.1<br>🥳Mainnet🥳</h2>
   <div class="flexCenterColumn">
     <div class="flexCenterRow">
       

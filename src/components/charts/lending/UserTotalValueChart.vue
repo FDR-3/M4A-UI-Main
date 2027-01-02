@@ -39,7 +39,7 @@
             </div>
             <span 
               class="legendLabel" 
-              :class="{'hiddenLabel': legenHiddenArray[index] }"
+              :class="{'hiddenLabel': legenHiddenArray[Number(index)] }"
             >
               <ion-label color="dark" style="margin-left: -6px; letter-spacing: -1px">{{ dataset.label }}</ion-label>
             </span>
@@ -60,17 +60,14 @@
   import Select from 'primevue/select'
   import Chart from 'primevue/chart'
   import { darkTheme } from '/src/assets/globalStates/DarkTheme.vue'
-  import { lendingProtocolHistoryOptions, TVLHistoryHashMap } from './TVLHistory'
+  import { lendingProtocolHistoryOptions } from './TVLHistory'
   import { sleep } from '/src/assets/helperFunctions/sleep.ts'
   import { setChartOptions,
-    toggleDataset,
-    setRainbowLineAnimatedGradient,
-    setDepositLineAnimatedGradient,
-    setBorrowLineAnimatedGradient } from './ChartHelper'
+    toggleDataset } from './ChartHelper'
   import cloneDeep from 'lodash/cloneDeep'
   import './Chart.css'
 
-  const props = defineProps(['userTotalValueChartDataHashMap', 'previousMonthDataMissing'])
+  const props = defineProps(['userTotalValueChartDataHashMap'])
   const emits = defineEmits(['chartSelect'])
 
   var chartData: any
