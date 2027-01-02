@@ -230,7 +230,6 @@
     MAX_ACCOUNT_NAME_LENGTH } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
-  import { PublicKey } from "@solana/web3.js"
   import { confirmLendingTransaction,
     parseProgramErrorCode,
     toastPreTransactionError,
@@ -299,12 +298,12 @@
   var liquidating = ref(false)
   var borrowSVG = ref()
   var depositSVG = ref()
-  var liquidatiAddress = ref(new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING))
+  var liquidatiAddress = ref(new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING))
   var liquidatiAccountIndex = ref()
-  var repaymentTokenProgram = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
-  var repaymentTokenMintAddress = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
-  var liquidationTokenMintAddress = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
-  var liquidationTokenProgram = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
+  var repaymentTokenProgram = new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
+  var repaymentTokenMintAddress = new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
+  var liquidationTokenMintAddress = new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
+  var liquidationTokenProgram = new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
   var healthFactorIntervalId: any
   var tabIntervalId: any
 
@@ -556,7 +555,7 @@
 
     liquidatiDisplayName.value = getCustomOrTrimmedUserDisplayName(ownerAddressString)
     accountDisplayName.value = lendingUserHashMap.map.get(ownerAddressString + accountIndex.toString()).accountName
-    liquidatiAddress.value = new PublicKey(ownerAddressString)
+    liquidatiAddress.value = new anchor.web3.PublicKey(ownerAddressString)
     liquidatiAccountIndex.value = accountIndex
     liquidating.value = true
     borrowPositionToRepaySelect.value = undefined
@@ -840,7 +839,7 @@
 
     for(var i=0; i<liquidatiTabList.length; i++)
     {
-      const tokenMintAddress = new PublicKey(tokenIdHashMap.map.get(liquidatiTabList[i].tokenId))
+      const tokenMintAddress = new anchor.web3.PublicKey(tokenIdHashMap.map.get(liquidatiTabList[i].tokenId))
       const tokenInfo = tokenReserveFontEndInfoHashMap.get(liquidatiTabList[i].tokenId)
       const tokenName = tokenInfo.name
       const decimalAmount = tokenInfo.decimalAmount

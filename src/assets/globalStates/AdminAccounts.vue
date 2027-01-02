@@ -4,21 +4,21 @@
       hodlWalletATAKeys,
       solvencyWalletATAKeys,
       solvencyTreasuryWalletPublicKeyString  } from '/src/assets/constants/Addresses.ts'
-  import { PublicKey } from "@solana/web3.js"
   import { LOCAL_PRICE_ORACLE } from '/src/assets/globalStates/EnvironmentSettings.ts'
   import { SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
+  import * as anchor from "@anchor-lang/core"
 
   export const adminAccounts = reactive(
   {
     initialCEOAddress: "Fdqu1muWocA5ms8VmTrUxRxxmSattrmpNraQ7RpPvzZg",
-    initialCEOPublicKey: new PublicKey("Fdqu1muWocA5ms8VmTrUxRxxmSattrmpNraQ7RpPvzZg"),
-    hodlTreasuryAddress: new PublicKey("9BRgCdmwyP5wGVTvKAUDjSwucpqGncurVa35DjaWqSsC"),
+    initialCEOPublicKey: new anchor.web3.PublicKey("Fdqu1muWocA5ms8VmTrUxRxxmSattrmpNraQ7RpPvzZg"),
+    hodlTreasuryAddress: new anchor.web3.PublicKey("9BRgCdmwyP5wGVTvKAUDjSwucpqGncurVa35DjaWqSsC"),
     hodlTreasuryLendingAccountIndex: 0,
-    singlePayerTreasuryAddress: new PublicKey("B9UiZdNg7j7qH1FhimSwkG5CY7D4K8WRpP1Zw4BgHBtb"),
+    singlePayerTreasuryAddress: new anchor.web3.PublicKey("B9UiZdNg7j7qH1FhimSwkG5CY7D4K8WRpP1Zw4BgHBtb"),
     singlePayerTreasuryLendingAccountIndex: 0,
-    solvencyTreasuryAddress: new PublicKey(solvencyTreasuryWalletPublicKeyString),
+    solvencyTreasuryAddress: new anchor.web3.PublicKey(solvencyTreasuryWalletPublicKeyString),
     solvencyTreasuryLendingAccountIndex: 0,
-    liquidationTreasuryAddress: new PublicKey("9BRgCdmwyP5wGVTvKAUDjSwucpqGncurVa35DjaWqSsC"),
+    liquidationTreasuryAddress: new anchor.web3.PublicKey("9BRgCdmwyP5wGVTvKAUDjSwucpqGncurVa35DjaWqSsC"),
     liquidationTreasuryLendingAccountIndex: 0,
     m4aCEOAddress: undefined,
     m4aTreasurerAddress: undefined,
@@ -36,7 +36,7 @@
     ceoIsDead: false,
     priceOracleRemainingAccount:
     {
-      pubkey: new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING),
+      pubkey: new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING),
       isSigner: false,
       isWritable: true
     }
@@ -45,20 +45,20 @@
   if(LOCAL_PRICE_ORACLE)
     adminAccounts.priceOracleRemainingAccount =
     {
-      pubkey: new PublicKey("3jYmEG7Y8fU2696Gqukt95TSNzpkgkYHQsJpypdGW3WE"),
+      pubkey: new anchor.web3.PublicKey("3jYmEG7Y8fU2696Gqukt95TSNzpkgkYHQsJpypdGW3WE"),
       isSigner: false,
       isWritable: true
     }
   else
     adminAccounts.priceOracleRemainingAccount =
     {
-      pubkey: new PublicKey("6zpT3Fr3Hw95L23AVgx2D1wFkig8kESXB62dGZHxW2tS"),
+      pubkey: new anchor.web3.PublicKey("6zpT3Fr3Hw95L23AVgx2D1wFkig8kESXB62dGZHxW2tS"),
       isSigner: false,
       isWritable: true
     }
 
   //These are for the Chat and M4A fees that go directly to HODL Wallet
-  export const hodlTreasuryWalletATAHashMap: Map<string, PublicKey> = new Map(
+  export const hodlTreasuryWalletATAHashMap: Map<string, anchor.web3.PublicKey> = new Map(
   [
     //Key: Token Mint Address, Value: Assocated Token Address
     [tokenAddressStrings.usdsTokenMintAddress, hodlWalletATAKeys.usdsATA],
@@ -66,7 +66,7 @@
   ])
 
   //These are for the Chat and M4A fees that go directly to HODL Wallet
-  export const solvencyInsuranceTreasuryWalletATAHashMap: Map<string, PublicKey> = new Map(
+  export const solvencyInsuranceTreasuryWalletATAHashMap: Map<string, anchor.web3.PublicKey> = new Map(
   [
     //Key: Token Mint Address, Value: Assocated Token Address
     [tokenAddressStrings.usdsTokenMintAddress, solvencyWalletATAKeys.usdsATA],

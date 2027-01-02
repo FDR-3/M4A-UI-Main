@@ -41,7 +41,7 @@
       <div class="backTable" ref="backTableRef" :style="{display: display2ndTable}">
         <h1 class="nTinyMarginTop nSmallMarginBottom">Reserves</h1>
         <ion-button @click="flipTable()" color="dark" :disabled="flipping">Toggle Treasuries</ion-button>
-        <TokenReservesTable @createSubMarketModal="(tokenMintAddress: PublicKey, tokenSVG: Component, tokenName:string) =>
+        <TokenReservesTable @createSubMarketModal="(tokenMintAddress: anchor.web3.PublicKey, tokenSVG: Component, tokenName:string) =>
           createSubMarketModal.openCreateSubMarketModal(tokenMintAddress, tokenSVG, tokenName)"
           @collectSubMarketFeesModal="(rowData: any) => collectSubMarketFeesModal.openCollectSubMarketFeesModal(rowData)"/>
         <OwnersTable @collectSubMarketFeesModal="(rowData: any) => collectSubMarketFeesModal.openCollectSubMarketFeesModal(rowData)"/>
@@ -69,7 +69,6 @@
   import TVLShortSVG from '/src/assets/svg/tvl-short-svg.vue'
   import { tvl } from '/src/assets/globalStates/AdminAccounts.vue'
   import { darkTheme } from '/src/assets/globalStates/DarkTheme.vue'
-  import { PublicKey } from "@solana/web3.js"
   import { startUnixTimeStampRefresh, startUnixChainTimeStampEstimation, stopUnixTimeStampRefresh } from '/src/assets/helperFunctions/UnixTimeStampHelper.ts'
   import CreateSubMarketModal from '/src/components/smart contracts/lending protocol/CreateSubMarketModal.vue'
   import CollectSubMarketFeesModal from '/src/components/smart contracts/lending protocol/CollectSubMarketFeesModal.vue'
@@ -79,6 +78,7 @@
   import { playOpenChartSFX, playCloseChartSFX } from '/src/components/audio/AudioFunctions.vue'
   import M4AProtocolTVLLongHTMLText from './M4AProtocolTVLLongHTMLText.vue'
   import M4AProtocolTVLShortHTMLText from './M4AProtocolTVLShortHTMLText.vue'
+  import * as anchor from "@anchor-lang/core"
 
   defineProps(['colorName', 'colorHexValue', 'totalPages'])
 

@@ -26,7 +26,7 @@
   import { IonButton, IonInput, IonText } from '@ionic/vue'
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { confirmLendingTransaction, toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
-  import { PublicKey } from '@solana/web3.js'
+  import * as anchor from "@anchor-lang/core"
 
   const toast = inject('toast')
   const colorName = inject('colorName') as string
@@ -38,7 +38,7 @@
     try
     {
       const tx = await anchorPrograms.lending.lendingProgram.methods.setOraclePriceValidator()
-      .accounts({ newPriceValidatorAddress: new PublicKey(oracleAddress.value) })
+      .accounts({ newPriceValidatorAddress: new anchor.web3.PublicKey(oracleAddress.value) })
       .rpc()
     
       await confirmLendingTransaction(tx, toast, "set_oracle_price_validator")

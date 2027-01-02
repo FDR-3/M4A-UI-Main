@@ -117,7 +117,6 @@
   import { anchorPrograms, SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
-  import { PublicKey } from "@solana/web3.js"
   import { copyAddress,
     copyTokenMintAddressText,
     confirmLendingTransaction,
@@ -166,9 +165,9 @@
   var userDebt = ref(0)
   var userOriginalDebt = 0
   var selectedTokenId = 0
-  var selectedTokenMintAddress = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
+  var selectedTokenMintAddress = new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
   var tokenDecimalAmount = 0
-  var tokenProgram: PublicKey
+  var tokenProgram: anchor.web3.PublicKey
   var interestAccruedIntervalId: any
   var healthFactorIntervalId: any
 
@@ -313,7 +312,7 @@
       userWalletBalance.value = 0
 
     selectedTokenId = tokenId
-    selectedTokenMintAddress = new PublicKey(tokenMintAddress)
+    selectedTokenMintAddress = new anchor.web3.PublicKey(tokenMintAddress)
     tokenReserve = cloneDeep(tokenReservesHashMap.map.get(selectedTokenId))//cloneDeep to keep changes to tokenReserve variable from setting off tokenReservesHashMap watchers
     repayAmount.value = 0
     repayIncrementAmount.value = 1 / Math.pow(10, decimalAmount)

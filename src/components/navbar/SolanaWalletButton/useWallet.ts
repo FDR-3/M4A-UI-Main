@@ -1,11 +1,7 @@
 import { computed, ref, shallowRef } from "vue"
 import { getWallets } from "@wallet-standard/app"
 import type { Wallet, WalletAccount } from "@wallet-standard/base"
-import {
-  PublicKey,
-  Transaction,
-  VersionedTransaction
-} from "@solana/web3.js"
+import * as anchor from "@anchor-lang/core"
 
 const STORAGE_KEY = "m4a_wallet_name"
 const SOLANA_CHAIN = "solana:mainnet"
@@ -26,8 +22,8 @@ export interface InHouseWalletAdapter
   accounts: readonly WalletAccount[]
   connect: (options?: { silent?: boolean }) => Promise<WalletAccount | null>
   disconnect: () => Promise<void>
-  signTransaction?: <T extends Transaction | VersionedTransaction>(tx: T) => Promise<T>
-  signAllTransactions?: <T extends Transaction | VersionedTransaction>(txs: T[]) => Promise<T[]>
+  signTransaction?: <T extends anchor.web3.Transaction | anchor.web3.VersionedTransaction>(tx: T) => Promise<T>
+  signAllTransactions?: <T extends anchor.web3.Transaction | anchor.web3.VersionedTransaction>(txs: T[]) => Promise<T[]>
   signMessage?: (message: Uint8Array) => Promise<Uint8Array>
 }
 
@@ -125,7 +121,7 @@ function toAdapter(wallet: Wallet): InHouseWalletAdapter
         throw new Error("No connected wallet account")
 
       const serialized =
-        tx instanceof VersionedTransaction
+        tx instanceof anchor.web3.VersionedTransaction
           ? tx.serialize()
           : tx.serialize({ requireAllSignatures: false, verifySignatures: false })
 
@@ -136,10 +132,24 @@ function toAdapter(wallet: Wallet): InHouseWalletAdapter
         chain: SOLANA_CHAIN
       })
 
+      const bytes =
+      signed.signedTransaction instanceof Uint8Array
+        ? signed.signedTransaction
+        : new Uint8Array(Object.values(signed.signedTransaction as any))
+
+      if(bytes[0] === 0x81)
+      {
+        //Keep raw v1 wire bytes so AnchorProvider / v1 web3.js doesn't try to parse 0x81 as v0/legacy
+        return Object.assign(tx as any, {
+          __rawV1Bytes: bytes,
+          serialize: () => bytes
+        }) as typeof tx
+      }
+
       return (
-        tx instanceof VersionedTransaction
-          ? VersionedTransaction.deserialize(signed.signedTransaction)
-          : Transaction.from(signed.signedTransaction)
+        tx instanceof anchor.web3.VersionedTransaction
+          ? anchor.web3.VersionedTransaction.deserialize(bytes)
+          : anchor.web3.Transaction.from(bytes)
       ) as typeof tx
     }
   }
@@ -284,14 +294,14 @@ export function useWallet()
     () => adapters.value.find((w) => w.name === selectedName.value) ?? null
   )
 
-  const publicKey = computed<PublicKey | null>(() =>
+  const publicKey = computed<anchor.web3.PublicKey | null>(() =>
   {
     if(!connected.value || !activeAccount.value)
       return null
 
     try
     {
-      return new PublicKey(activeAccount.value.address)
+      return new anchor.web3.PublicKey(activeAccount.value.address)
     }
     catch
     {

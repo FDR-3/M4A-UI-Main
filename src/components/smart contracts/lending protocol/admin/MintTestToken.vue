@@ -71,7 +71,7 @@
   import { LegacyTokenProgramID } from '/src/assets/constants/Addresses.ts'
   import { copyAddress, copyTokenMintAddressText, confirmLendingTransaction, toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
   import { Token, ASSOCIATED_TOKEN_PROGRAM_ID } from '@solana/spl-token'
-  import { PublicKey, Transaction, Keypair, SystemProgram } from '@solana/web3.js'
+  import * as anchor from "@anchor-lang/core"
 
   const toast = inject('toast')
   const colorName = inject('colorName') as string
@@ -89,7 +89,7 @@
   async function createTestToken()
   {
     //You still need a fresh keypair *only* to generate the identity/address of the new mint
-    const mintKeypair = Keypair.generate()
+    const mintKeypair = anchor.web3.Keypair.generate()
 
     try
     {
@@ -102,8 +102,8 @@
       // 1. Get the minimum balance required for 82 bytes
       const rentExemptBalance = await connection.getMinimumBalanceForRentExemption(MINT_SIZE_BYTES);
   
-      const transaction = new Transaction().add(
-          SystemProgram.createAccount({
+      const transaction = new anchor.web3.Transaction().add(
+          anchor.web3.SystemProgram.createAccount({
             fromPubkey: payer,
             newAccountPubkey: mintKeypair.publicKey,
             lamports: rentExemptBalance, // Now using the correct calculated amount
@@ -143,8 +143,8 @@
   {
     try
     {
-      const tokenMintAddress = new PublicKey(tokenMintAddressToMintTo.value)
-      const destinationWalletPubKey = new PublicKey(destinationWalletAddress.value)
+      const tokenMintAddress = new anchor.web3.PublicKey(tokenMintAddressToMintTo.value)
+      const destinationWalletPubKey = new anchor.web3.PublicKey(destinationWalletAddress.value)
 
       const provider = anchorPrograms.lending.lendingProgram.provider
       const connection = provider.connection
@@ -158,7 +158,7 @@
         destinationWalletPubKey
       )
 
-      const transaction = new Transaction()
+      const transaction = new anchor.web3.Transaction()
 
       //Optional: Add ATA creation instruction if it doesn't exist yet
       const accountInfo = await connection.getAccountInfo(walletATA)

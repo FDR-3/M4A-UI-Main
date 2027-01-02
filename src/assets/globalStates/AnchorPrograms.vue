@@ -1,6 +1,5 @@
 <script lang="ts">
   import { reactive } from 'vue'
-  import { PublicKey } from "@solana/web3.js"
   import * as anchor from "@anchor-lang/core"
 
   export const monthList = 
@@ -79,8 +78,8 @@
     isAboutChatReady: false,
     aboutChatInitiatorAddress: "",
     //The Fee Token Mint Address has to be the correct value for mainnet or dev net for functions that require fees
-    //usdcFeeTokenAddress: new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"),//Mainnet-beta USDC_MINT_ADDRESS
-    usdcFeeTokenAddress: new PublicKey("4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"),//Devnet USDC_MINT_ADDRESS
+    //usdcFeeTokenAddress: new anchor.web3.PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"),//Mainnet-beta USDC_MINT_ADDRESS
+    usdcFeeTokenAddress: new anchor.web3.PublicKey("4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"),//Devnet USDC_MINT_ADDRESS
     isM4AFeeTokenAccountReady: false,
     isChatFeeTokenAccountReady: false,
     currentStatementMonthName: undefined, //monthList[newDate.getMonth()].monthName,

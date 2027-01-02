@@ -149,11 +149,11 @@
 
   
 
-  <TokenReservesTable @createSubMarketModal="(tokenId: number, tokenMintAddress: PublicKey, tokenSVG: Component, tokenName:string) =>
+  <TokenReservesTable @createSubMarketModal="(tokenId: number, tokenMintAddress: anchor.web3.PublicKey, tokenSVG: Component, tokenName:string) =>
   createSubMarketModal.openCreateSubMarketModal(tokenId, tokenMintAddress, tokenSVG, tokenName)"
   @collectSubMarketFeesModal="(rowData: any) => collectSubMarketFeesModal.openCollectSubMarketFeesModal(rowData)"/>
   <AdminTokenReservesTable @editTokenReserveModal="(tokenId: number,
-  tokenMintAddress: PublicKey,
+  tokenMintAddress: anchor.web3.PublicKey,
   tokenSVG: Component,
   tokenName:string,
   solvencyInsuranceFeeRate: number,
@@ -190,7 +190,6 @@
   import EditTokenReserveModal from '/src/components/smart contracts/lending protocol/admin/EditTokenReserveModal.vue'
   import CreateSubMarketModal from '/src/components/smart contracts/lending protocol/CreateSubMarketModal.vue'
   import CollectSubMarketFeesModal from '/src/components/smart contracts/lending protocol/CollectSubMarketFeesModal.vue'
-  import { PublicKey } from "@solana/web3.js"
   import { sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
   import * as anchor from "@anchor-lang/core"
 

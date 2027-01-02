@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Ref } from 'vue'
   import { metaMaskWalletConnected } from '/src/assets/globalStates/MetaMaskWalletConnected.vue'
-  import { Connection, PublicKey, SystemProgram, LAMPORTS_PER_SOL } from "@solana/web3.js"
+  import { Connection, LAMPORTS_PER_SOL } from "@solana/web3.js"
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { Token, ASSOCIATED_TOKEN_PROGRAM_ID } from "@solana/spl-token"
@@ -67,7 +67,7 @@
     }
   }
 
-  export async function getDynamicPriorityFeePrice(connection: Connection, accountKeys: PublicKey[])
+  export async function getDynamicPriorityFeePrice(connection: Connection, accountKeys: anchor.web3.PublicKey[])
   {
     try
     {
@@ -99,7 +99,7 @@
     }
   }
 
-  export async function createPriorityFeeInstruction(connection: Connection, accountKeys: PublicKey[])
+  export async function createPriorityFeeInstruction(connection: Connection, accountKeys: anchor.web3.PublicKey[])
   {
     anchorPrograms.priorityFeeAmount = await getDynamicPriorityFeePrice(connection, accountKeys)
 
@@ -153,11 +153,11 @@
 
   export async function createJitoTipInstruction()
   {
-    const randomTipAccount = new PublicKey(JITO_TIP_ACCOUNTS[Math.floor(Math.random() * JITO_TIP_ACCOUNTS.length)])
+    const randomTipAccount = new anchor.web3.PublicKey(JITO_TIP_ACCOUNTS[Math.floor(Math.random() * JITO_TIP_ACCOUNTS.length)])
 
     const tipAmount = await getJitoTipFloor()
 
-    const jitoTipInstruction = SystemProgram.transfer(
+    const jitoTipInstruction = anchor.web3.SystemProgram.transfer(
     {
       fromPubkey: connectedWallet.publicKey,
       toPubkey: randomTipAccount,
@@ -394,7 +394,7 @@
     }, 2000) // 2000 milliseconds = 2 seconds
   }
 
-  export function trimAddress(userAddress: string | PublicKey)
+  export function trimAddress(userAddress: string | anchor.web3.PublicKey)
   {
     
     if (typeof userAddress === "string") 
@@ -459,7 +459,7 @@
   {
     try 
     {
-        new PublicKey(address)
+        new anchor.web3.PublicKey(address)
 
         if(address == SYSTEM_PROGRAM_ADDRESS_STRING)
           return false
@@ -502,7 +502,7 @@
     return errorMessage
   }
 
-  export async function deriveATA(walletPublicKey: PublicKey, tokenMintAddress: PublicKey, tokenProgram: PublicKey,  pdaAccount: boolean = false)
+  export async function deriveATA(walletPublicKey: anchor.web3.PublicKey, tokenMintAddress: anchor.web3.PublicKey, tokenProgram: anchor.web3.PublicKey,  pdaAccount: boolean = false)
   {
     return await Token.getAssociatedTokenAddress
     (

@@ -928,7 +928,7 @@
     }
   }
 
-  export async function getSOLBalanceWrapper(walletPublicKey: PublicKey)
+  export async function getSOLBalanceWrapper(walletPublicKey: anchor.web3.PublicKey)
   {
     for(var i=1; i<=MAX_RETRY_FETCH; i++)
     {
@@ -952,7 +952,7 @@
     }
   }
 
-  export async function getTokenAccountBalanceWrapper(tokenATA: PublicKey)
+  export async function getTokenAccountBalanceWrapper(tokenATA: anchor.web3.PublicKey)
   {
     for(var i=1; i<=MAX_RETRY_FETCH; i++)
     {
@@ -1204,7 +1204,7 @@
   {
     try
     {
-      const { blockhash, lastValidBlockHeight } = await anchorPrograms.lending.lendingProgram.provider.connection.getLatestBlockhash()
+      const { blockhash } = await anchorPrograms.lending.lendingProgram.provider.connection.getLatestBlockhash()
 
       const v3Instructions = instructionsToSend.map(
       (ix) =>
@@ -1231,43 +1231,7 @@
 
       //Create Versioned Transaction
       const transaction = new VersionedTransaction(messageV1)
-
       return await anchorPrograms.lending.lendingProgram.provider.sendAndConfirm(transaction)
-
-      /*const v3Signers = await Promise.all(
-        signerKeypair.map((kp) => Keypair.fromSecretKey(kp.secretKey))
-      )
-
-      const size = transaction.serialize().length
-      console.log(`Transaction Size: ${size} bytes`)
-
-      await transaction.sign([...v3Signers])
-
-      const signature = await anchorPrograms.lending.lendingProgram.provider.connection.sendRawTransaction(
-        transaction.serialize()
-      )
-
-      return await anchorPrograms.lending.lendingProgram.provider.connection.confirmTransaction({
-        signature,
-        blockhash,
-        lastValidBlockHeight,
-      })*/
-
-
-
-
-      /*const messageV1 = new TransactionMessage({
-        payerKey: connectedWallet.publicKey,
-        recentBlockhash: blockhash,
-        instructions: instructionsToSend
-      }).compileToV1Message()
-
-      const transaction = new VersionedTransaction(messageV1)
-
-      const size = transaction.serialize().length
-      console.log(`Transaction Size: ${size} bytes`)
-
-      return await anchorPrograms.lending.lendingProgram.provider.sendAndConfirm(transaction)*/
     }
     catch(error)
     {

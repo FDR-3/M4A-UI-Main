@@ -173,7 +173,6 @@
   import { search } from 'ionicons/icons'
   import { tokenReserves, tokenReserveFontEndInfoHashMap } from '/src/assets/globalStates/lending/TokenReserves.vue'
   import { sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
-  import { PublicKey } from "@solana/web3.js"
   import { copyAddress,
     copyTreasuryATAText,
     confirmLendingTransaction,
@@ -185,6 +184,7 @@
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { SECONDS_IN_A_YEAR } from '/src/assets/constants/TimeLengths.ts'
   import cloneDeep from 'lodash/cloneDeep'
+  import * as anchor from "@anchor-lang/core"
 
   var emits = defineEmits(['editTokenReserveModal'])
 
@@ -194,12 +194,12 @@
   var tokenReserveTableData = ref()
   var showTokenSubMarkets = ref(false)
   var isLoading = ref(true)
-  var tokenProgram: PublicKey
+  var tokenProgram: anchor.web3.PublicKey
 
   var actionsPopoverOpen = ref(false)
   var event = ref()
 
-  var selectedTokenMintAddress: PublicKey
+  var selectedTokenMintAddress: anchor.web3.PublicKey
   var publicKeyCheckColor = ref("#6fff7b")
 
   var tokenReserveATAPopoverOpen = ref(false)

@@ -91,7 +91,6 @@
   import Select from 'primevue/select'
   import InputNumber from 'primevue/inputnumber'
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
-  import { PublicKey } from "@solana/web3.js"
   import { copyAddress,
     copyTokenMintAddressText,
     confirmLendingTransaction,
@@ -125,7 +124,7 @@
   ]
 
   var selectedTokenId: number
-  var selectedTokenMintAddress: PublicKey
+  var selectedTokenMintAddress: anchor.web3.PublicKey
   var selectedTokenMintAddressString: string
 
   var tokenPopoverOpen = ref(false)
@@ -159,7 +158,7 @@
   }
 
   function openEditTokenReserveModal(tokenId: number,
-  tokenMintAddress: PublicKey,
+  tokenMintAddress: anchor.web3.PublicKey,
   tokenSVG: Component,
   tokenName:string,
   solvencyInsuranceFeeRate: number,

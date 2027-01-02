@@ -8,11 +8,12 @@
     solvencyInsuranceTreasuryWalletBalancesHashMap } from '/src/assets/globalStates/AdminAccounts.vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
   import { anchorPrograms, SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
-  import { LAMPORTS_PER_SOL, AccountInfo } from "@solana/web3.js"
+  import { LAMPORTS_PER_SOL } from "@solana/web3.js"
   import { Token, ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID, AccountLayout } from '@solana/spl-token'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
   import { getSOLBalanceWrapper, getTokenAccountBalanceWrapper } from '/src/assets/contracts/Solana/LendingProtocol.vue'
   import { sleep, MAX_RETRY_FETCH, RETRY_TIME_OUT, RETRY_MESSAGE, ERROR_429 } from '/src/assets/helperFunctions/sleep.ts'
+  import * as anchor from "@anchor-lang/core"
 
   //These are for the Chat and M4A fees
   const hodlTreasuryUSDSWalletATA = hodlTreasuryWalletATAHashMap.get(tokenAddressStrings.usdsTokenMintAddress)
@@ -433,7 +434,7 @@
       {
         //Subscribe to account changes
         hodlUSDSWalletATAWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(hodlTreasuryUSDSWalletATA,
-        (accountInfo: AccountInfo<Buffer>) =>
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) =>
         {
           //Handle account change...
           const tokenAccount = AccountLayout.decode(accountInfo.data)
@@ -474,7 +475,7 @@
       {
         //Subscribe to account changes
         hodlUSDCWalletATAWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(hodlTreasuryUSDCWalletATA,
-        (accountInfo: AccountInfo<Buffer>) =>
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) =>
         {
           //Handle account change...
           const tokenAccount = AccountLayout.decode(accountInfo.data)
@@ -515,7 +516,7 @@
       {
         //Subscribe to account changes
         solvencyUSDSWalletATAWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(solvencyTreasuryUSDSWalletATA,
-        (accountInfo: AccountInfo<Buffer>) =>
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) =>
         {
           //Handle account change...
           const tokenAccount = AccountLayout.decode(accountInfo.data)
@@ -556,7 +557,7 @@
       {
         //Subscribe to account changes
         solvencyUSDCWalletATAWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(solvencyTreasuryUSDCWalletATA,
-        (accountInfo: AccountInfo<Buffer>) =>
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) =>
         {
           //Handle account change...
           const tokenAccount = AccountLayout.decode(accountInfo.data)
@@ -597,7 +598,7 @@
       {
         //Subscribe to account changes
         solvencySOLWalletWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(adminAccounts.solvencyTreasuryAddress,
-        (accountInfo: AccountInfo<Buffer>) =>
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) =>
         {
           //Handle account change...
           const decimalAmount = tokenDecimalHashMap.get(tokenIds.solTokenId)
@@ -634,7 +635,7 @@
       {
         //Subscribe to account changes
         solvencyWEthWalletATAWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(solvencyTreasuryWEthWalletATA,
-        (accountInfo: AccountInfo<Buffer>) =>
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) =>
         {
           //Handle account change...
           const tokenAccount = AccountLayout.decode(accountInfo.data)
@@ -675,7 +676,7 @@
       {
         //Subscribe to account changes
         solvencyWBtcWalletATAWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(solvencyTreasuryWBtcWalletATA,
-        (accountInfo: AccountInfo<Buffer>) =>
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) =>
         {
           //Handle account change...
           const tokenAccount = AccountLayout.decode(accountInfo.data)
@@ -724,7 +725,7 @@
       {
         //Subscribe to account changes
         userUSDSWalletATAWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(userUSDSATA,
-        (accountInfo: AccountInfo<Buffer>) =>
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) =>
         {
           //Handle account change...
           const tokenAccount = AccountLayout.decode(accountInfo.data)
@@ -771,7 +772,7 @@
       {
         //Subscribe to account changes
         userUSDCWalletATAWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(userUsdcWalletATA,
-        (accountInfo: AccountInfo<Buffer>) =>
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) =>
         {
           //Handle account change...
           const tokenAccount = AccountLayout.decode(accountInfo.data)
@@ -810,7 +811,7 @@
       {
         //Subscribe to account changes
         userSOLWalletATAWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(connectedWallet.publicKey,
-        (accountInfo: AccountInfo<Buffer>) =>
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) =>
         {
           //Handle account change...
           const decimalAmount = tokenDecimalHashMap.get(tokenIds.solTokenId)
@@ -851,7 +852,7 @@
       {
         //Subscribe to account changes
         userWEthWalletATAWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(userWEthWalletATA,
-        (accountInfo: AccountInfo<Buffer>) =>
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) =>
         {
           //Handle account change...
           const tokenAccount = AccountLayout.decode(accountInfo.data)
@@ -898,7 +899,7 @@
       {
         //Subscribe to account changes
         userWBtcWalletATAWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(userWBtcWalletATA,
-        (accountInfo: AccountInfo<Buffer>) =>
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) =>
         {
           //Handle account change...
           const tokenAccount = AccountLayout.decode(accountInfo.data)

@@ -149,7 +149,6 @@
     SYSTEM_PROGRAM_ADDRESS_STRING,
     MAX_ACCOUNT_NAME_LENGTH } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
-  import { PublicKey } from "@solana/web3.js"
   import { copyAddress,
     copyTokenMintAddressText,
     copyFullAddressText,
@@ -173,7 +172,7 @@
   var ownerList = ref()
   var destinationSubMarketSelect = ref()
   var subMarketList = ref()
-  var initialSubMarketOwnerAddress: PublicKey
+  var initialSubMarketOwnerAddress: anchor.web3.PublicKey
   var initialSubMarketIndex: number
   var trimmedOwnerAddress = ref()
   var accountName = ref()
@@ -188,8 +187,8 @@
   var depositSVG = ref()
   var subMarketTokenName = ref()
   var selectedTokenId = 0
-  var selectedTokenMintAddress = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
-  var destinationSubMarketOwnerAddress = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
+  var selectedTokenMintAddress = new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
+  var destinationSubMarketOwnerAddress = new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
   var tokenDecimalAmount: number
 
   var tokenPopoverOpen = ref(false)
@@ -288,8 +287,8 @@
     
     uncollectedAmount.value = rowData.uncollectedSubMarketFeesAmount
     selectedTokenId = rowData.tokenId
-    selectedTokenMintAddress = new PublicKey(rowData.tokenMintAddress.toString())
-    destinationSubMarketOwnerAddress = new PublicKey(rowData.owner.toString())
+    selectedTokenMintAddress = new anchor.web3.PublicKey(rowData.tokenMintAddress.toString())
+    destinationSubMarketOwnerAddress = new anchor.web3.PublicKey(rowData.owner.toString())
     trimmedOwnerAddress.value = trimAddress(rowData.owner.toString())
     tokenDecimalAmount = decimalAmount
     depositSVG.value = tokenSVG
@@ -437,7 +436,7 @@
 
   function setSelectedOwner()
   {
-    destinationSubMarketOwnerAddress = new PublicKey(ownerSelect.value)
+    destinationSubMarketOwnerAddress = new anchor.web3.PublicKey(ownerSelect.value)
     trimmedOwnerAddress.value = trimAddress(ownerSelect.value)
     generateSubMarketList()
     destinationSubMarketSelect.value = 0

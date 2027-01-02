@@ -81,10 +81,9 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, ref, toRefs, onMounted, onUnmounted, watch } from "vue"
+  import { computed, ref, toRefs, onMounted, onUnmounted, watch, isRef } from "vue"
   import { onClickOutside, useClipboard } from "@vueuse/core"
   import { IonButton, IonLabel, IonPopover, IonText } from '@ionic/vue'
-  import { PublicKey, AccountInfo } from "@solana/web3.js"
   import { useWallet } from './useWallet'
   import { navigation, MenuIndex } from '/src/assets/globalStates/Navigation.vue'
   import WalletConnectButton from '/src/components/navbar/SolanaWalletButton/WalletConnectButton.vue'
@@ -501,7 +500,7 @@
       {
         //Subscribe to account changes
         lendingUserTempPriceAccountWatcherId = anchorPrograms.lending.lendingProgram.provider.connection.onAccountChange(getPriceAccountPDA(connectedWallet.publicKey),
-        (accountInfo: AccountInfo<Buffer>) => 
+        (accountInfo: anchor.web3.AccountInfo<Buffer>) => 
         {
           //Handle account change..
           if(accountInfo.lamports == 0)
@@ -563,7 +562,7 @@
   function handleDisconnect()
   {
     syncAnchorProviders(undefined)
-    connectedWallet.publicKey = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
+    connectedWallet.publicKey = new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
     connectedWallet.addressString = SYSTEM_PROGRAM_ADDRESS_STRING
     connectedWallet.isConnected = false
     disconnect()
@@ -600,25 +599,40 @@
     disconnect,
   }
 
+  function isWritableRef(value: unknown): value is { value: unknown }
+  {
+    return Boolean(
+      isRef(value) &&
+      typeof value === "object" &&
+      value !== null &&
+      "effect" in value &&
+      (value as { setter?: unknown }).setter !== undefined
+    )
+  }
+
   function syncAnchorProviders(anchorWallet: AnchorWallet | undefined)
   {
-    const lendingWs = anchorPrograms.lending
+    const lendingWs = anchorPrograms.lending as Record<string, unknown> | undefined
     if(!lendingWs)
       return
 
-    const connection = lendingWs.connection?.value ?? lendingWs.connection
+    const rawConn = lendingWs.connection
+    const connection = isRef(rawConn) ? rawConn.value : rawConn
     if(!connection)
       return
 
+    const rawProvider = lendingWs.provider
+    const rawProgram = lendingWs.lendingProgram
+
     if(!anchorWallet)
     {
-      lendingWs.provider = undefined
-      lendingWs.lendingProgram = undefined
+      if(isWritableRef(rawProvider)) rawProvider.value = undefined
+      if(isWritableRef(rawProgram)) rawProgram.value = undefined
       return
     }
 
     const provider = markRaw(
-      new AnchorProvider(connection, anchorWallet, {
+      new AnchorProvider(connection as any, anchorWallet as unknown as anchor.Wallet, {
         preflightCommitment: "processed",
         commitment: "confirmed"
       })
@@ -626,9 +640,10 @@
 
     const contractVersion = Number(localStorage.getItem("ContractSelectLending") || "1")
     const idlToUse = (contractVersion == 0 ? idlLending1 : idlLending2) as Idl
+    const program = markRaw(new Program(idlToUse, provider))
 
-    lendingWs.provider = provider
-    lendingWs.lendingProgram = markRaw(new Program(idlToUse, provider))
+    if(isWritableRef(rawProvider)) rawProvider.value = provider
+    if(isWritableRef(rawProgram)) rawProgram.value = program
   }
 </script>
 

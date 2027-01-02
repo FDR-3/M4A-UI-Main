@@ -245,7 +245,6 @@
   import RIPStarWolf from '/src/assets/svg/rip-star-wolf-svg.vue'
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
-  import { PublicKey } from "@solana/web3.js"
   import { isValidSolanaPublicKey,
     copyAddress,
     copyFullAddressText,
@@ -254,8 +253,8 @@
     toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
   import { getCustomOrTrimmedUserDisplayName } from '/src/assets/contracts/Solana/ChatProtocol.vue'
-  import { tokenIds } from '/src/assets/constants/Addresses.ts'
   import { customUserNameHashMap }  from '/src/assets/globalStates/chat/ChatAccounts.vue'
+  import * as anchor from "@anchor-lang/core"
 
   const emits = defineEmits(['collectSubMarketFeesModal'])
 
@@ -275,7 +274,7 @@
   var actionsPopoverOpen = ref(false)
   var event = ref()
 
-  var selectedOwnerAddress: PublicKey
+  var selectedOwnerAddress: anchor.web3.PublicKey
   var publicKeyCheckColor = ref("#6fff7b")
   var isInvalidPublicKey = ref(false)
   var savedEditedRow: any 

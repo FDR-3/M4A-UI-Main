@@ -291,7 +291,6 @@
   import { confirmChatTransaction, toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
   import * as anchor from "@anchor-lang/core"
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
-  import {  PublicKey } from "@solana/web3.js"
 
   const props = defineProps(['tableData', 'isLoading'])
 
@@ -446,7 +445,7 @@
   {
     try
     {
-      const tx = await anchorPrograms.chat.chatProgram.methods.addFeeTokenEntry(new PublicKey(tokenMintAddressInput.value), tokenDecimalCountInput.value).rpc()
+      const tx = await anchorPrograms.chat.chatProgram.methods.addFeeTokenEntry(new anchor.web3.PublicKey(tokenMintAddressInput.value), tokenDecimalCountInput.value).rpc()
       tokenMintAddressInput.value = ""
       tokenDecimalCountInput.value = ""
       await confirmChatTransaction(tx, toast, "add_fee_token_entry")
@@ -461,7 +460,7 @@
   {
     try
     {
-      const tx = await anchorPrograms.chat.chatProgram.methods.removeFeeTokenEntry(new PublicKey(tokenMintAddressInput.value)).rpc()
+      const tx = await anchorPrograms.chat.chatProgram.methods.removeFeeTokenEntry(new anchor.web3.PublicKey(tokenMintAddressInput.value)).rpc()
       tokenMintAddressInput.value = ""
       tokenDecimalCountInput.value = ""
       await confirmChatTransaction(tx, toast, "remove_fee_token_entry")

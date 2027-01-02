@@ -3,8 +3,8 @@ import { getM4ACommentPDA, getPLICommentPDA, getAboutCommentPDA } from '/src/ass
 import { getM4AReplyPDA, getPLIReplyPDA, getAboutReplyPDA } from '/src/assets/contracts/Solana/ChatProtocol.vue'
 import { getM4ALv3ReplyPDA, getPLILv3ReplyPDA, getAboutLv3ReplyPDA } from '/src/assets/contracts/Solana/ChatProtocol.vue'
 import { getM4ALv4ReplyPDA, getPLILv4ReplyPDA, getAboutLv4ReplyPDA } from '/src/assets/contracts/Solana/ChatProtocol.vue'
-import { PublicKey } from "@solana/web3.js"
 import { DEV_MODE } from '/src/assets/globalStates/EnvironmentSettings.ts'
+import * as anchor from "@anchor-lang/core"
 
 export function isProduction()
 {
@@ -35,7 +35,7 @@ export function openCommentInSolanaExplorer(
 commentSectionNamePrefix: string,
 commentSectionName: string,
 chatAccountPostCountIndex: number,
-postOwnerAddress: PublicKey)
+postOwnerAddress: anchor.web3.PublicKey)
 {
   if(navigation.menuIndex == MenuIndex.M4A)
   {
@@ -58,7 +58,7 @@ export function openReplyInSolanaExplorer(
 commentSectionNamePrefix: string,
 commentSectionName: string,
 chatAccountPostCountIndex: number,
-postOwnerAddress: PublicKey)
+postOwnerAddress: anchor.web3.PublicKey)
 {
   if(navigation.menuIndex == MenuIndex.M4A)
   {
@@ -81,7 +81,7 @@ export function openReplyLv3InSolanaExplorer(
 commentSectionNamePrefix: string,
 commentSectionName: string,
 chatAccountPostCountIndex: number,
-postOwnerAddress: PublicKey)
+postOwnerAddress: anchor.web3.PublicKey)
 {
   if(navigation.menuIndex == MenuIndex.M4A)
   {
@@ -104,7 +104,7 @@ export function openReplyLv4InSolanaExplorer(
 commentSectionNamePrefix: string,
 commentSectionName: string,
 chatAccountPostCountIndex: number,
-postOwnerAddress: PublicKey)
+postOwnerAddress: anchor.web3.PublicKey)
 {
   if(navigation.menuIndex == MenuIndex.M4A)
   {

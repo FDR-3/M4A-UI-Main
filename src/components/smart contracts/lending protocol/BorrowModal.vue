@@ -110,7 +110,6 @@
   import { anchorPrograms, SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
-  import { PublicKey } from "@solana/web3.js"
   import { copyAddress,
     copyTokenMintAddressText,
     confirmLendingTransaction,
@@ -158,9 +157,9 @@
   var availableToBorrowValue = ref("$0.00")
   var maxBorrowAmount = 0
   var selectedTokenId = 0
-  var selectedTokenMintAddress = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
+  var selectedTokenMintAddress = new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
   var tokenDecimalAmount = 0
-  var tokenProgram: PublicKey
+  var tokenProgram: anchor.web3.PublicKey
   var healthFactorIntervalId: any
 
   var tokenPopoverOpen = ref(false)
@@ -298,7 +297,7 @@
     borrowAmount.value = 0
     borrowIncrementAmount.value = 1 / Math.pow(10, decimalAmount)
     selectedTokenId = tokenId
-    selectedTokenMintAddress = new PublicKey(tokenMintAddress)
+    selectedTokenMintAddress = new anchor.web3.PublicKey(tokenMintAddress)
     tokenDecimalAmount = decimalAmount
     borrowSVG.value = tokenSVG
     subMarketTokenName.value = tokenName

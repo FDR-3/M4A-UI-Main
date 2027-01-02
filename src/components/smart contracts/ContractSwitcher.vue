@@ -84,10 +84,10 @@
   var lendingContractText = ref("")
   var m4aContractText = ref("")
 
-  const chatContracts = ["Version 1.0 (BETA)"/*, "Version 2"*/]
-  const alertContracts = ["Version 1.0 (BETA)"/*, "Version 2"*/]
-  const lendingContracts = ["Version 1.0 (BETA)", "Version 1.1 (BETA)"]
-  const m4aContracts = ["Version 1.0 (SC BETA)"/*, "Version 2"*/]
+  const chatContracts = ["Version 1.0 (BETA)"]
+  const alertContracts = ["Version 1.0 (BETA)"]
+  const lendingContracts = ["Version 1.0 (RETIRED)", "Version 1.1 (BETA)"]
+  const m4aContracts = ["Version 1.0 (SC BETA)"]
 
   var selectedChatContractIndex: number
   var selectedAlertContractIndex: number

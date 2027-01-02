@@ -1,7 +1,8 @@
-import { PublicKey } from "@solana/web3.js"
 import { TOKEN_PROGRAM_ID } from "@solana/spl-token"
 import { SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
 import { DEV_MODE } from '/src/assets/globalStates/EnvironmentSettings.ts'
+import * as anchor from "@anchor-lang/core"
+
 
 export const solvencyTreasuryWalletPublicKeyString = "2TnxW9qAgPjHmHUXde6zgxNa8F4nY3kfDpdRJsT8HdPU"
 
@@ -119,7 +120,7 @@ else
 
 //Currently on @solana/spl-token version 1.8 as updating introduces npm vunlerabilities
 //The official Token-2022 Program ID
-export const TokenProgram2022ID = new PublicKey("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb")
+export const TokenProgram2022ID = new anchor.web3.PublicKey("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb")
 export const LegacyTokenProgramID = TOKEN_PROGRAM_ID //TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA
 
 export const jupiterPriceUpdateMainnetTokenAddressStrings = 
@@ -142,11 +143,11 @@ export const tokenAddressStrings =
 
 export const tokenAddressKeys = 
 {
-  usdsTokenMintAddress: new PublicKey(USDS_TOKEN_MINT_ADDRESS),
-  usdcTokenMintAddress: new PublicKey(USDC_TOKEN_MINT_ADDRESS),
-  solTokenMintAddress: new PublicKey(SOL_TOKEN_MINT_ADDRESS),
-  wethTokenMintAddress: new PublicKey(WETH_TOKEN_MINT_ADDRESS),
-  wbtcTokenMintAddress: new PublicKey(WBTC_TOKEN_MINT_ADDRESS)
+  usdsTokenMintAddress: new anchor.web3.PublicKey(USDS_TOKEN_MINT_ADDRESS),
+  usdcTokenMintAddress: new anchor.web3.PublicKey(USDC_TOKEN_MINT_ADDRESS),
+  solTokenMintAddress: new anchor.web3.PublicKey(SOL_TOKEN_MINT_ADDRESS),
+  wethTokenMintAddress: new anchor.web3.PublicKey(WETH_TOKEN_MINT_ADDRESS),
+  wbtcTokenMintAddress: new anchor.web3.PublicKey(WBTC_TOKEN_MINT_ADDRESS)
 }
 
 //These are for the Chat and M4A fees
@@ -157,8 +158,8 @@ export const hodlWalletATAStrings =
 }
 export const hodlWalletATAKeys = 
 {
-  usdsATA: new PublicKey(HODL_USDS_WALLET_ATA),
-  usdcATA: new PublicKey(HODL_USDC_WALLET_ATA)
+  usdsATA: new anchor.web3.PublicKey(HODL_USDS_WALLET_ATA),
+  usdcATA: new anchor.web3.PublicKey(HODL_USDC_WALLET_ATA)
 }
 
 export const solvencyWalletATAStrings = 
@@ -171,11 +172,11 @@ export const solvencyWalletATAStrings =
 }
 export const solvencyWalletATAKeys = 
 {
-  usdsATA: new PublicKey(SOLVENCY_USDS_WALLET_ATA),
-  usdcATA: new PublicKey(SOLVENCY_USDC_WALLET_ATA),
-  solATA: new PublicKey(SOLVENCY_SOL_WALLET_ATA),
-  wethATA: new PublicKey(SOLVENCY_WETH_WALLET_ATA),
-  wbtcATA: new PublicKey(SOLVENCY_WBTC_WALLET_ATA)
+  usdsATA: new anchor.web3.PublicKey(SOLVENCY_USDS_WALLET_ATA),
+  usdcATA: new anchor.web3.PublicKey(SOLVENCY_USDC_WALLET_ATA),
+  solATA: new anchor.web3.PublicKey(SOLVENCY_SOL_WALLET_ATA),
+  wethATA: new anchor.web3.PublicKey(SOLVENCY_WETH_WALLET_ATA),
+  wbtcATA: new anchor.web3.PublicKey(SOLVENCY_WBTC_WALLET_ATA)
 }
  
 export const tokenReserveATAStrings = 
@@ -188,11 +189,11 @@ export const tokenReserveATAStrings =
 }
 export const tokenReserveATAKeys = 
 {
-  usdsATA: new PublicKey(TOKEN_RESERVE_USDS_ATA),
-  usdcATA: new PublicKey(TOKEN_RESERVE_USDC_ATA),
-  solATA: new PublicKey(TOKEN_RESERVE_SOL_ATA),
-  wethATA: new PublicKey(TOKEN_RESERVE_WETH_ATA),
-  wbtcATA: new PublicKey(TOKEN_RESERVE_WBTC_ATA)
+  usdsATA: new anchor.web3.PublicKey(TOKEN_RESERVE_USDS_ATA),
+  usdcATA: new anchor.web3.PublicKey(TOKEN_RESERVE_USDC_ATA),
+  solATA: new anchor.web3.PublicKey(TOKEN_RESERVE_SOL_ATA),
+  wethATA: new anchor.web3.PublicKey(TOKEN_RESERVE_WETH_ATA),
+  wbtcATA: new anchor.web3.PublicKey(TOKEN_RESERVE_WBTC_ATA)
 }
 
 export const tokenIds = 

@@ -349,7 +349,6 @@
   import RIPStarWolf from '/src/assets/svg/rip-star-wolf-svg.vue'
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
-  import { PublicKey } from "@solana/web3.js"
   import { copyAddress,
     copyFullAddressText,
     copyTonkenReserveATAText,
@@ -361,6 +360,7 @@
   import TokenReserveChart from '/src/components/charts/lending/TokenReserveChart.vue'
   import { playOpenChartSFX, playCloseChartSFX } from '/src/components/audio/AudioFunctions.vue'
   import cloneDeep from 'lodash/cloneDeep'
+  import * as anchor from "@anchor-lang/core"
 
   var emits = defineEmits(['createSubMarketModal', 'collectSubMarketFeesModal'])
 
@@ -912,7 +912,7 @@
         event.value.rowData.subMarketIndex,
         event.value.rowData.feeOnInterestEarnedRate * 100//convert to fixedpoint notation
       )
-      .accounts({ feeCollectorAddress: new PublicKey(event.value.rowData.feeCollectorAddress) })
+      .accounts({ feeCollectorAddress: new anchor.web3.PublicKey(event.value.rowData.feeCollectorAddress) })
       .rpc()
 
       await confirmLendingTransaction(tx, toast, "edit_sub_market")

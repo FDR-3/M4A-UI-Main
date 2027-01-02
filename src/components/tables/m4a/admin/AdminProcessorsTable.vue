@@ -216,7 +216,7 @@
   import { FilterMatchMode } from '@primevue/core/api'
   import { confirmM4ATransaction, toastPreTransactionError } from '/src/assets/contracts/WalletHelper.vue'
   import { anchorPrograms, SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
-  import {  PublicKey } from "@solana/web3.js"
+  import * as anchor from "@anchor-lang/core"
 
   defineEmits(['toggleClaimQueueTable', 'toggleHospitalTable', 'toggleInsuranceCompanyTable', 'toggleProcessedClaimsTable'])
 
@@ -257,7 +257,7 @@
   {
     try
     {
-      const tx = await anchorPrograms.m4a.m4aProgram.methods.createProcessorAccount(new PublicKey(employeeAddressInput.value)).rpc()
+      const tx = await anchorPrograms.m4a.m4aProgram.methods.createProcessorAccount(new anchor.web3.PublicKey(employeeAddressInput.value)).rpc()
       employeeAddressInput.value = ""
       await confirmM4ATransaction(tx, toast, "create_processor_account")
     }
@@ -271,7 +271,7 @@
   {
     try
     {
-      const tx = await anchorPrograms.m4a.m4aProgram.methods.addFeeTokenEntry(new PublicKey(tokenMintAddressInput.value), tokenDecimalCountInput.value).rpc()
+      const tx = await anchorPrograms.m4a.m4aProgram.methods.addFeeTokenEntry(new anchor.web3.PublicKey(tokenMintAddressInput.value), tokenDecimalCountInput.value).rpc()
       tokenMintAddressInput.value = ""
       tokenDecimalCountInput.value = ""
       await confirmM4ATransaction(tx, toast, "add_fee_token_entry")
@@ -286,7 +286,7 @@
   {
     try
     {
-      const tx = await anchorPrograms.m4a.m4aProgram.methods.removeFeeTokenEntry(new PublicKey(tokenMintAddressInput.value)).rpc()
+      const tx = await anchorPrograms.m4a.m4aProgram.methods.removeFeeTokenEntry(new anchor.web3.PublicKey(tokenMintAddressInput.value)).rpc()
       tokenMintAddressInput.value = ""
       tokenDecimalCountInput.value = ""
       await confirmM4ATransaction(tx, toast, "remove_fee_token_entry")
@@ -297,7 +297,7 @@
     }
   }
   
-  async function toggleProcessorActiveFlag(processorAddress: PublicKey, flag: boolean)
+  async function toggleProcessorActiveFlag(processorAddress: anchor.web3.PublicKey, flag: boolean)
   {
     try
     {
@@ -310,7 +310,7 @@
     }
   }
 
-  async function toggleProcessorSuperAdminFlag(processorAddress: PublicKey, flag: boolean)
+  async function toggleProcessorSuperAdminFlag(processorAddress: anchor.web3.PublicKey, flag: boolean)
   {
     try
     {
@@ -323,7 +323,7 @@
     }
   }
 
-  async function setProcessorToNotProcessingClaimState(processorAddress: PublicKey)
+  async function setProcessorToNotProcessingClaimState(processorAddress: anchor.web3.PublicKey)
   {
     try
     {

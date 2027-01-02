@@ -73,7 +73,6 @@
   import InputNumber from 'primevue/inputnumber'
   import { anchorPrograms } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
-  import { PublicKey } from "@solana/web3.js"
   import { trimAddress,
     copyAddress,
     copyTokenMintAddressText,
@@ -83,6 +82,7 @@
   import { getUserNextSubMarketIndex,
     sendVersionedLendingProtocolTransaction } from '/src/assets/contracts/Solana/LendingProtocol.vue'
   import InfoButton from '/src/components/help/InfoButton.vue'
+  import * as anchor from "@anchor-lang/core"
 
   const toast = inject('toast')
   const colorHexValue = inject('colorHexValue') as string
@@ -94,7 +94,7 @@
   var subMarketTokenName = ref()
   var feeCollectorAddress = ref()
   var selectedTokenId: number
-  var selectedTokenMintAddress: PublicKey
+  var selectedTokenMintAddress: anchor.web3.PublicKey
   var selectedTokenMintAddressString: string
 
   var tokenPopoverOpen = ref(false)
@@ -125,7 +125,7 @@
     }
   }
 
-  function openCreateSubMarketModal(tokenId: number, tokenMintAddress: PublicKey, tokenSVG: Component, tokenName: string, )
+  function openCreateSubMarketModal(tokenId: number, tokenMintAddress: anchor.web3.PublicKey, tokenSVG: Component, tokenName: string, )
   {
     window.addEventListener('click', handleClickOutside)
 
@@ -169,7 +169,7 @@
         userNextSubMarketIndex,
         feePercentage.value * 100//convert to fixedpoint notation
       )
-      .accounts({ tokenMintAddress: selectedTokenMintAddress, feeCollectorAddress: new PublicKey(feeCollectorAddress.value) })
+      .accounts({ tokenMintAddress: selectedTokenMintAddress, feeCollectorAddress: new anchor.web3.PublicKey(feeCollectorAddress.value) })
       .instruction()
 
       instructionsToSend.push(createSubMarketInstruction)

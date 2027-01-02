@@ -1,11 +1,11 @@
 <script lang="ts">
   import { reactive } from 'vue'
-  import { PublicKey } from "@solana/web3.js"
   import { SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
+  import * as anchor from "@anchor-lang/core"
 
   export const connectedWallet = reactive(
   {
-    publicKey: new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING),
+    publicKey: new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING),
     addressString: SYSTEM_PROGRAM_ADDRESS_STRING,
     isConnected: false,
     isChatAccountReady: false,

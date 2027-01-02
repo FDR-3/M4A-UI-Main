@@ -33,6 +33,7 @@ import '/src/assets/css/depositText.css'
 import '/src/assets/css/borrowText.css'
 import '/src/assets/css/style.css'
 import '/src/assets/css/slideTransition.css'
+import '/src/assets/css/walletStyles.css'
 
 import 'primeicons/primeicons.css'
 

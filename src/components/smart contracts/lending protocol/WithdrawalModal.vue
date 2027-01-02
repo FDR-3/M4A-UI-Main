@@ -109,7 +109,6 @@
   import { anchorPrograms, SYSTEM_PROGRAM_ADDRESS_STRING } from '/src/assets/globalStates/AnchorPrograms.vue'
   import { adminAccounts } from '/src/assets/globalStates/AdminAccounts.vue'
   import { connectedWallet } from '/src/assets/globalStates/ConnectedWallet.vue'
-  import { PublicKey } from "@solana/web3.js"
   import { copyAddress,
     copyTokenMintAddressText,
     confirmLendingTransaction,
@@ -164,9 +163,9 @@
   var maxWithdrawAmount = 0
   var userHasDebt = false
   var selectedTokenId = 0
-  var selectedTokenMintAddress = new PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
+  var selectedTokenMintAddress = new anchor.web3.PublicKey(SYSTEM_PROGRAM_ADDRESS_STRING)
   var tokenDecimalAmount = 0
-  var tokenProgram: PublicKey
+  var tokenProgram: anchor.web3.PublicKey
   var interestEarnedIntervalId: any
   var healthFactorIntervalId: any
 
@@ -315,7 +314,7 @@
     withdrawAmount.value = 0
     withdrawIncrementAmount.value = 1 / Math.pow(10, decimalAmount)
     selectedTokenId = tokenId
-    selectedTokenMintAddress = new PublicKey(tokenMintAddress)
+    selectedTokenMintAddress = new anchor.web3.PublicKey(tokenMintAddress)
     
     tokenDecimalAmount = decimalAmount
     withdrawSVG.value = tokenSVG

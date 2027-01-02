@@ -16,7 +16,7 @@
     sourceSOL,
     sourceWEth,
     sourceWBtc } from '/src/assets/helperFunctions/sources.ts'
-  import { PublicKey } from "@solana/web3.js"
+  import * as anchor from "@anchor-lang/core"
 
   export const tokenReserves = reactive(
   {
@@ -111,7 +111,7 @@
     decimalAmount: number;
     svg: Component;
     source: () => void;
-    ata: PublicKey
+    ata: anchor.web3.PublicKey
   }
 
   export const tokenReserveBalancesHashMap = reactive(
